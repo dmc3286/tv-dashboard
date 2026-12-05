@@ -371,14 +371,14 @@
     <header>
       <div class="brand">
         <h1>TradingView Paper Balance Dashboard</h1>
-        <p id="activeViewSubtitle">Loading hosted database...</p>
+        <p id="activeViewSubtitle">Ready</p>
       </div>
       <div class="header-actions">
-        <button class="primary" id="openUploadBtn">+ Upload &amp; Sync</button>
-        <button id="pullRepoBtn">Pull Hosted DB</button>
-        <button id="openRepoConfigBtn">GitHub Sync</button>
-        <button id="exportJsonBtn">Backup JSON</button>
-        <button id="exportCsvBtn">Export CSV</button>
+        <button class="primary" id="openUploadBtn" type="button">+ Upload &amp; Sync</button>
+        <button id="pullRepoBtn" type="button">Pull Hosted DB</button>
+        <button id="openRepoConfigBtn" type="button">GitHub Sync</button>
+        <button id="exportJsonBtn" type="button">Backup JSON</button>
+        <button id="exportCsvBtn" type="button">Export CSV</button>
       </div>
     </header>
 
@@ -532,7 +532,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "tv_multi_account_dashboard_v4";
+    const STORAGE_KEY = "tv_multi_account_dashboard_v5";
     const GH_CONFIG_KEY = "tv_github_sync_config_v1";
     const DEFAULT_ACCOUNT = "dmc3286";
 
@@ -746,17 +746,27 @@
       return `${path}?t=${Date.now()}`;
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function fetchHostedDatabase() {
-      const res = await fetch(getHostedDbUrl(), { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status} fetching hosted database`);
+      const res = await fetchWithTimeout(getHostedDbUrl(), { cache: "no-store" }, 5000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return normalizeStateShape(await res.json());
     }
 
     async function getFileShaFromApi(owner, repo, path, branch, token) {
       const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}?ref=${encodeURIComponent(branch)}`;
-      const res = await fetch(url, {
+      const res = await fetchWithTimeout(url, {
         headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
-      });
+      }, 8000);
       if (res.status === 404) return null;
       if (!res.ok) throw new Error(`GitHub GET error (${res.status}): ${(await res.text()).slice(0, 180)}`);
       return (await res.json()).sha || null;
@@ -790,7 +800,7 @@
         const body = { message: commitMessage, content: utf8ToBase64(contentPayload), branch };
         if (sha) body.sha = sha;
 
-        const res = await fetch(url, {
+        const res = await fetchWithTimeout(url, {
           method: "PUT",
           headers: {
             "Authorization": `Bearer ${token}`,
@@ -798,7 +808,7 @@
             "Content-Type": "application/json"
           },
           body: JSON.stringify(body)
-        });
+        }, 8000);
 
         if (res.ok) return;
         if (res.status === 409 && attempt === 0) continue;
@@ -875,4 +885,396 @@
       return { labels: bucketOrder, balances };
     }
 
-    function renderAccountPills()
+    function renderAccountPills() {
+      const container = document.getElementById("accountPills");
+      container.innerHTML = "";
+
+      for (const acc of state.accounts) {
+        const isChecked = state.selectedAccounts.includes(acc);
+        const label = document.createElement("label");
+        label.className = `account-pill ${isChecked ? "active" : ""}`;
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isChecked;
+        cb.addEventListener("change", () => {
+          if (cb.checked) {
+            if (!state.selectedAccounts.includes(acc)) state.selectedAccounts.push(acc);
+          } else {
+            state.selectedAccounts = state.selectedAccounts.filter(a => a !== acc);
+          }
+          saveLocalState();
+          renderAll();
+        });
+
+        const count = state.rows.filter(r => r.account === acc).length;
+        const span = document.createElement("span");
+        span.textContent = `${acc} (${count})`;
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      }
+    }
+
+    function renderKpis(rows) {
+      const totalPnl = rows.reduce((sum, r) => sum + (Number(r.pnl) || 0), 0);
+      const closedWithPnl = rows.filter(r => Math.abs(Number(r.pnl) || 0) > 1e-9);
+      const wins = closedWithPnl.filter(r => Number(r.pnl) > 0).length;
+      const losses = closedWithPnl.filter(r => Number(r.pnl) < 0).length;
+      const winRate = closedWithPnl.length ? ((wins / closedWithPnl.length) * 100).toFixed(1) : "0.0";
+
+      let latestSum = 0;
+      for (const acc of state.selectedAccounts) {
+        const accRows = state.rows.filter(r => r.account === acc).sort((a, b) => a.ts - b.ts);
+        if (accRows.length) latestSum += Number(accRows[accRows.length - 1].after) || 0;
+      }
+
+      let bestRow = null;
+      let worstRow = null;
+      for (const r of rows) {
+        const p = Number(r.pnl) || 0;
+        if (!bestRow || p > (Number(bestRow.pnl) || 0)) bestRow = r;
+        if (!worstRow || p < (Number(worstRow.pnl) || 0)) worstRow = r;
+      }
+
+      const pnlEl = document.getElementById("kpiPnl");
+      pnlEl.textContent = formatCurrency(totalPnl);
+      pnlEl.className = `kpi-value ${totalPnl > 0 ? "pos" : totalPnl < 0 ? "neg" : ""}`;
+
+      document.getElementById("kpiBalance").textContent = formatCurrency(latestSum);
+      document.getElementById("kpiBalanceSub").textContent =
+        state.selectedAccounts.length === 1
+          ? state.selectedAccounts[0]
+          : `Combined (${state.selectedAccounts.length} accts)`;
+
+      document.getElementById("kpiPnlSub").textContent = `${rows.length} rows (${state.rows.length} total)`;
+      document.getElementById("kpiWinRate").textContent = `${winRate}%`;
+      document.getElementById("kpiWinSub").textContent = `${wins}W / ${losses}L`;
+
+      if (bestRow && (Number(bestRow.pnl) || 0) > 0) {
+        document.getElementById("kpiBest").textContent = formatCurrency(bestRow.pnl);
+        document.getElementById("kpiBestSub").textContent = `${extractSymbolLabel(bestRow.action)} • ${bestRow.time}`;
+      } else {
+        document.getElementById("kpiBest").textContent = "$0.00";
+        document.getElementById("kpiBestSub").textContent = "—";
+      }
+
+      if (worstRow && (Number(worstRow.pnl) || 0) < 0) {
+        document.getElementById("kpiWorst").textContent = formatCurrency(worstRow.pnl);
+        document.getElementById("kpiWorstSub").textContent = `${extractSymbolLabel(worstRow.action)} • ${worstRow.time}`;
+      } else {
+        document.getElementById("kpiWorst").textContent = "$0.00";
+        document.getElementById("kpiWorstSub").textContent = "—";
+      }
+    }
+
+    function renderChart(rows) {
+      if (typeof Chart === "undefined") return;
+      const granularity = document.getElementById("granularitySelect").value;
+      const { labels, balances } = buildSeries(rows, granularity);
+
+      const viewLabel = state.selectedAccounts.length
+        ? state.selectedAccounts.join(" + ")
+        : "No Account Selected";
+      document.getElementById("chartTitle").textContent = `Balance Curve (${viewLabel}) — ${granularity.toUpperCase()}`;
+
+      const ctx = document.getElementById("balanceChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Account Balance (USD)",
+            data: balances,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.12)",
+            borderWidth: 2,
+            pointRadius: labels.length > 60 ? 0 : 2.5,
+            fill: true,
+            tension: 0.2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: {
+              ticks: { color: "#8fa0bc", maxTicksLimit: 8 },
+              grid: { color: "rgba(143, 160, 188, 0.1)" }
+            },
+            y: {
+              ticks: { color: "#8fa0bc", callback: v => "$" + Number(v).toLocaleString() },
+              grid: { color: "rgba(143, 160, 188, 0.1)" }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById("tradeTableBody");
+      const sortedDesc = [...rows].sort((a, b) => b.ts - a.ts).slice(0, 300);
+
+      if (!sortedDesc.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">No rows match the current account selection or filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sortedDesc.map(r => {
+        const pnl = Number(r.pnl) || 0;
+        const pnlClass = pnl > 0 ? "pos" : pnl < 0 ? "neg" : "";
+        return `
+          <tr>
+            <td>${escapeHtml(r.time)}</td>
+            <td><span class="badge">${escapeHtml(r.account)}</span></td>
+            <td>${formatCurrency(r.before)}</td>
+            <td>${formatCurrency(r.after)}</td>
+            <td class="${pnlClass}">${formatCurrency(pnl)}</td>
+            <td>${escapeHtml(r.action)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusMessage").textContent = msg;
+    }
+
+    function renderAll() {
+      renderAccountPills();
+      const rows = getFilteredRows();
+      const syncTag = hasGhWriteConfig()
+        ? `GitHub sync enabled (${ghConfig.owner}/${ghConfig.repo})`
+        : "Local cache mode (click GitHub Sync to configure)";
+      document.getElementById("activeViewSubtitle").textContent =
+        `${state.selectedAccounts.length ? `Accounts: ${state.selectedAccounts.join(", ")}` : "No account selected"} • ${syncTag}`;
+      renderKpis(rows);
+      renderChart(rows);
+      renderTable(rows);
+    }
+
+    function wireControls() {
+      const uploadModal = document.getElementById("uploadModal");
+      const existingSelect = document.getElementById("existingAccountSelect");
+      const newAccountInput = document.getElementById("newAccountInput");
+      const fileInput = document.getElementById("fileInput");
+      const pushCheckbox = document.getElementById("pushToGithubCheckbox");
+      const confirmUploadBtn = document.getElementById("confirmUploadBtn");
+      const repoModal = document.getElementById("repoModal");
+
+      document.getElementById("openUploadBtn").addEventListener("click", () => {
+        existingSelect.innerHTML = "";
+        for (const acc of state.accounts) {
+          const opt = document.createElement("option");
+          opt.value = acc;
+          opt.textContent = acc;
+          existingSelect.appendChild(opt);
+        }
+        newAccountInput.value = "";
+        fileInput.value = "";
+        pushCheckbox.checked = hasGhWriteConfig();
+        document.getElementById("uploadSyncHint").textContent = hasGhWriteConfig()
+          ? `Will merge with latest ${ghConfig.path || "data/trades.json"} in ${ghConfig.owner}/${ghConfig.repo} and commit.`
+          : "No GitHub token saved yet—data will save in this browser unless you open GitHub Sync.";
+        uploadModal.classList.add("open");
+      });
+
+      document.getElementById("cancelUploadBtn").addEventListener("click", () => {
+        uploadModal.classList.remove("open");
+      });
+
+      confirmUploadBtn.addEventListener("click", async () => {
+        const file = fileInput.files?.[0];
+        if (!file) {
+          alert("Please select a CSV or JSON file first.");
+          return;
+        }
+
+        const targetAccount = (newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT).trim();
+        const text = await file.text();
+        confirmUploadBtn.disabled = true;
+
+        try {
+          let importedRows = [];
+          if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
+            const parsed = JSON.parse(text);
+            const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.rows) ? parsed.rows : []);
+            importedRows = list.map(item => ({ ...item, account: item.account || targetAccount }));
+          } else {
+            importedRows = parseCsvText(text, targetAccount);
+          }
+
+          let baseState = state;
+          if (hasGhRepoConfig()) {
+            try {
+              const remoteState = await fetchHostedDatabase();
+              baseState = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT).nextState;
+            } catch {
+              baseState = state;
+            }
+          }
+
+          const { nextState, added, skipped } = mergeIntoState(baseState, importedRows, targetAccount);
+          if (!nextState.selectedAccounts.includes(targetAccount)) {
+            nextState.selectedAccounts.push(targetAccount);
+          }
+          state = nextState;
+          saveLocalState();
+
+          if (pushCheckbox.checked) {
+            if (!hasGhWriteConfig()) {
+              alert("Saved locally, but GitHub Owner, Repo, or Token is missing. Open 'GitHub Sync' to configure.");
+              setStatus(`Saved locally (+${added} added, ${skipped} duplicates skipped).`);
+            } else {
+              setStatus("Committing merged database to GitHub...");
+              await commitDatabaseToGithub(
+                state,
+                `Update trades DB for ${targetAccount} (+${added} rows, ${skipped} dupes skipped)`
+              );
+              setStatus(`Hosted DB updated for "${targetAccount}": +${added} added, ${skipped} duplicates skipped.`);
+            }
+          } else {
+            setStatus(`Saved locally for "${targetAccount}": +${added} added, ${skipped} duplicates skipped.`);
+          }
+
+          uploadModal.classList.remove("open");
+          renderAll();
+        } catch (err) {
+          alert("Import/sync error: " + err.message);
+          setStatus("Sync failed: " + err.message);
+        } finally {
+          confirmUploadBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("pullRepoBtn").addEventListener("click", async () => {
+        try {
+          setStatus("Pulling hosted database...");
+          const remoteState = await fetchHostedDatabase();
+          state = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT).nextState;
+          saveLocalState();
+          renderAll();
+          setStatus(`Synced with hosted DB (${state.rows.length} total rows).`);
+        } catch (err) {
+          setStatus("Could not pull hosted DB: " + err.message);
+        }
+      });
+
+      document.getElementById("openRepoConfigBtn").addEventListener("click", () => {
+        document.getElementById("ghOwnerInput").value = ghConfig.owner || "";
+        document.getElementById("ghRepoInput").value = ghConfig.repo || "";
+        document.getElementById("ghBranchInput").value = ghConfig.branch || "main";
+        document.getElementById("ghPathInput").value = ghConfig.path || "data/trades.json";
+        document.getElementById("ghTokenInput").value = ghConfig.token || "";
+        repoModal.classList.add("open");
+      });
+
+      document.getElementById("cancelRepoBtn").addEventListener("click", () => {
+        repoModal.classList.remove("open");
+      });
+
+      document.getElementById("saveRepoBtn").addEventListener("click", () => {
+        ghConfig = {
+          owner: document.getElementById("ghOwnerInput").value.trim(),
+          repo: document.getElementById("ghRepoInput").value.trim(),
+          branch: document.getElementById("ghBranchInput").value.trim() || "main",
+          path: (document.getElementById("ghPathInput").value.trim() || "data/trades.json").replace(/^\/+/, ""),
+          token: document.getElementById("ghTokenInput").value.trim()
+        };
+        saveGhConfig(ghConfig);
+        repoModal.classList.remove("open");
+        renderAll();
+        setStatus("Saved GitHub sync settings.");
+      });
+
+      document.getElementById("clearTokenBtn").addEventListener("click", () => {
+        ghConfig.token = "";
+        document.getElementById("ghTokenInput").value = "";
+        saveGhConfig(ghConfig);
+        renderAll();
+        setStatus("Cleared GitHub token from this browser.");
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const payload = JSON.stringify({
+          updatedAt: new Date().toISOString(),
+          accounts: state.accounts,
+          selectedAccounts: state.selectedAccounts,
+          rows: state.rows
+        }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `tv-dashboard-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus("Exported JSON backup.");
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = getFilteredRows();
+        const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const headers = ["Account", "Time", "Balance before", "Balance after", "Realized PnL (value)", "Action"];
+        const lines = [
+          headers.map(esc).join(","),
+          ...rows.map(r => [r.account, r.time, r.before, r.after, r.pnl, r.action].map(esc).join(","))
+        ];
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `tv-dashboard-export-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus(`Exported ${rows.length} rows to CSV.`);
+      });
+
+      document.getElementById("selectAllBtn").addEventListener("click", () => {
+        state.selectedAccounts = [...state.accounts];
+        saveLocalState();
+        renderAll();
+      });
+
+      document.getElementById("onlyFirstBtn").addEventListener("click", () => {
+        state.selectedAccounts = [DEFAULT_ACCOUNT];
+        saveLocalState();
+        renderAll();
+      });
+
+      document.getElementById("granularitySelect").addEventListener("change", renderAll);
+      document.getElementById("searchInput").addEventListener("input", renderAll);
+    }
+
+    wireControls();
+    renderAll();
+
+    (async () => {
+      if (hasGhRepoConfig() || window.location.protocol.startsWith("http")) {
+        try {
+          const remoteState = await fetchHostedDatabase();
+          state = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT).nextState;
+          saveLocalState();
+          renderAll();
+          setStatus(`Loaded hosted DB (${state.rows.length} rows).`);
+        } catch (err) {
+          setStatus(`Hosted DB not loaded (${err.message}); using local cache.`);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
