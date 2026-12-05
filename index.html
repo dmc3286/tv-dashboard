@@ -497,4 +497,984 @@
         const accountMeta = {};
         for (const acc of accounts) {
           const m = rawMeta[acc] || {};
-          accountMeta[acc] = defaultAccountMeta
+          accountMeta[acc] = defaultAccountMeta(
+            m.startBalance !== undefined ? m.startBalance : DEFAULT_START_BALANCE
+          );
+        }
+
+        const selectedAccounts = (Array.isArray(parsed && parsed.selectedAccounts) && parsed.selectedAccounts.length)
+          ? parsed.selectedAccounts.filter(a => accounts.includes(a))
+          : [...accounts];
+
+        return {
+          accounts,
+          accountMeta,
+          selectedAccounts: selectedAccounts.length ? selectedAccounts : [DEFAULT_ACCOUNT],
+          trades: trades.sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0))
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return normalizeStateShape(safeParseJson(raw, {}));
+        } catch {}
+        return normalizeStateShape({
+          accounts: [DEFAULT_ACCOUNT],
+          accountMeta: { [DEFAULT_ACCOUNT]: defaultAccountMeta(DEFAULT_START_BALANCE) },
+          selectedAccounts: [DEFAULT_ACCOUNT],
+          trades: []
+        });
+      }
+
+      function saveLocalState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      let ghConfig = loadGhConfig();
+      let state = loadState();
+      let chartInstance = null;
+
+      function parseTimestamp(str) {
+        if (!str) return NaN;
+        const cleaned = String(str).replace(/\s*(UTC|EST|EDT|PST|PDT)\s*$/i, "").trim();
+        const t = Date.parse(cleaned.replace(" ", "T"));
+        if (!Number.isNaN(t)) return t;
+        const fb = Date.parse(cleaned);
+        return Number.isNaN(fb) ? NaN : fb;
+      }
+
+      function parseNumberLoose(val) {
+        if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
+        if (val === null || val === undefined || val === "") return NaN;
+        const cleaned = String(val).replace(/USD|USDT|USDC|%/gi, "").replace(/[$,\s+]/g, "").trim();
+        if (!cleaned) return NaN;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function buildTradeKey(account, trade) {
+        const acc = String(account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
+        const sym = String(trade.symbol || "").trim().toUpperCase();
+        const tradeNum = String(trade.tradeNumber ?? "").trim();
+        const exitOrderId = String(trade.exitOrderId || "").trim();
+        const entryOrderId = String(trade.entryOrderId || "").trim();
+        const pnl = Number(trade.pnl);
+        const pnlStr = Number.isFinite(pnl) ? pnl.toFixed(6) : "0.000000";
+        if (exitOrderId || entryOrderId) {
+          return `${acc}||${sym}||${tradeNum}||${entryOrderId}||${exitOrderId}||${pnlStr}`;
+        }
+        return `${acc}||${sym}||${tradeNum}||${trade.entryTime || ""}||${trade.exitTime || ""}||${pnlStr}`;
+      }
+
+      function splitCsvLine(line) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else { inQuotes = !inQuotes; }
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur);
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function parsePaperTradeHistoryCsv(text, fallbackAccount) {
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (!lines.length) return [];
+
+        const headers = splitCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+        const hasHeader = headers.some(h => h.includes("symbol") || h.includes("trade number") || h.includes("pnl"));
+        const startIdx = hasHeader ? 1 : 0;
+
+        const findCol = (pred, fallbackIdx) => {
+          if (!hasHeader) return fallbackIdx;
+          const idx = headers.findIndex(pred);
+          return idx >= 0 ? idx : fallbackIdx;
+        };
+
+        const idxSymbol = findCol(h => h === "symbol" || h.includes("symbol"), 0);
+        const idxTradeNum = findCol(h => h.includes("trade number") || h === "trade_number", 1);
+        const idxType = findCol(h => h === "type", 2);
+        const idxTime = findCol(h => h.includes("date and time") || h.includes("time"), 3);
+        const idxOrderId = findCol(h => h.includes("order id"), 4);
+        const idxPrice = findCol(h => h === "price", 6);
+        const idxSizeQty = findCol(h => h.includes("size (qty)") || h === "size", 7);
+        const idxSizeVal = findCol(h => h.includes("size (value)"), 8);
+        const idxPnl = findCol(h => h.includes("net pnl"), 9);
+        const idxReturnPct = findCol(h => h.includes("return %"), 10);
+        const idxAccount = hasHeader ? headers.findIndex(h => h === "account") : -1;
+
+        const grouped = new Map();
+
+        for (let i = startIdx; i < lines.length; i++) {
+          const cols = splitCsvLine(lines[i]);
+          const symbol = (cols[idxSymbol] ?? "").trim();
+          const tradeNum = (cols[idxTradeNum] ?? "").trim();
+          const type = (cols[idxType] ?? "").trim();
+          const timeStr = (cols[idxTime] ?? "").trim();
+          const orderId = (cols[idxOrderId] ?? "").trim();
+          const price = parseNumberLoose(cols[idxPrice]);
+          const sizeQty = parseNumberLoose(cols[idxSizeQty]);
+          const sizeVal = parseNumberLoose(cols[idxSizeVal]);
+          const pnl = parseNumberLoose(cols[idxPnl]);
+          const returnPct = parseNumberLoose(cols[idxReturnPct]);
+          const account = (idxAccount >= 0 && cols[idxAccount] && cols[idxAccount].trim())
+            ? cols[idxAccount].trim()
+            : fallbackAccount;
+
+          if (!symbol && !timeStr) continue;
+
+          const ts = parseTimestamp(timeStr);
+          const typeLower = type.toLowerCase();
+          const isExit = typeLower.startsWith("exit");
+          const isEntry = typeLower.startsWith("entry");
+          const side = typeLower.includes("long") ? "long" : (typeLower.includes("short") ? "short" : "");
+
+          const groupKey = `${account}||${symbol.toUpperCase()}||${tradeNum || `row_${i}`}`;
+          if (!grouped.has(groupKey)) {
+            grouped.set(groupKey, {
+              account,
+              symbol,
+              tradeNumber: tradeNum || String(i),
+              side,
+              entryTime: "",
+              exitTime: "",
+              entryTs: 0,
+              exitTs: 0,
+              entryPrice: null,
+              exitPrice: null,
+              sizeQty: Number.isFinite(sizeQty) ? sizeQty : null,
+              sizeValue: Number.isFinite(sizeVal) ? sizeVal : null,
+              pnl: Number.isFinite(pnl) ? pnl : 0,
+              returnPct: Number.isFinite(returnPct) ? returnPct : null,
+              entryOrderId: "",
+              exitOrderId: ""
+            });
+          }
+
+          const g = grouped.get(groupKey);
+          if (side) g.side = side;
+          if (Number.isFinite(pnl)) g.pnl = pnl;
+          if (Number.isFinite(returnPct)) g.returnPct = returnPct;
+          if (Number.isFinite(sizeQty)) g.sizeQty = sizeQty;
+          if (Number.isFinite(sizeVal)) g.sizeValue = sizeVal;
+
+          if (isExit) {
+            g.exitTime = timeStr;
+            g.exitTs = Number.isNaN(ts) ? 0 : ts;
+            g.exitPrice = Number.isFinite(price) ? price : null;
+            g.exitOrderId = orderId;
+          } else if (isEntry) {
+            g.entryTime = timeStr;
+            g.entryTs = Number.isNaN(ts) ? 0 : ts;
+            g.entryPrice = Number.isFinite(price) ? price : null;
+            g.entryOrderId = orderId;
+          } else if (!g.exitTime) {
+            g.exitTime = timeStr;
+            g.exitTs = Number.isNaN(ts) ? 0 : ts;
+            g.exitPrice = Number.isFinite(price) ? price : null;
+          }
+        }
+
+        return Array.from(grouped.values()).map(g => {
+          const hasPair = g.entryTs > 0 && g.exitTs > 0 && g.exitTs >= g.entryTs;
+          return {
+            ...g,
+            exitTime: g.exitTime || g.entryTime,
+            exitTs: g.exitTs || g.entryTs,
+            durationMs: hasPair ? (g.exitTs - g.entryTs) : null
+          };
+        });
+      }
+
+      function mergeIntoState(targetState, incomingTrades, defaultAccount, accountOverride = null) {
+        const next = normalizeStateShape(targetState);
+        const existingKeys = new Set(next.trades.map(t => buildTradeKey(t.account, t)));
+        let added = 0;
+        let skipped = 0;
+
+        const targetAcc = String(defaultAccount || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
+        if (!next.accounts.includes(targetAcc)) next.accounts.push(targetAcc);
+        if (!next.accountMeta[targetAcc]) next.accountMeta[targetAcc] = defaultAccountMeta(DEFAULT_START_BALANCE);
+        if (accountOverride) {
+          next.accountMeta[targetAcc] = defaultAccountMeta(
+            accountOverride.startBalance ?? next.accountMeta[targetAcc].startBalance
+          );
+        }
+
+        for (const item of incomingTrades) {
+          const acc = String((item && item.account) || targetAcc).trim() || targetAcc;
+          if (!next.accounts.includes(acc)) next.accounts.push(acc);
+          if (!next.accountMeta[acc]) {
+            next.accountMeta[acc] = defaultAccountMeta(
+              accountOverride && accountOverride.startBalance !== undefined
+                ? accountOverride.startBalance
+                : DEFAULT_START_BALANCE
+            );
+          }
+
+          const entryTime = String((item && item.entryTime) || "").trim();
+          const exitTime = String((item && item.exitTime) || "").trim();
+          const entryTs = (Number.isFinite(Number(item && item.entryTs)) && Number(item.entryTs) > 0)
+            ? Number(item.entryTs)
+            : (parseTimestamp(entryTime) || 0);
+          const exitTs = (Number.isFinite(Number(item && item.exitTs)) && Number(item.exitTs) > 0)
+            ? Number(item.exitTs)
+            : (parseTimestamp(exitTime) || entryTs || 0);
+
+          const durationMs = (item && typeof item.durationMs === "number" && Number.isFinite(item.durationMs) && item.durationMs >= 0)
+            ? item.durationMs
+            : ((entryTs > 0 && exitTs >= entryTs) ? (exitTs - entryTs) : null);
+
+          const pnlNum = parseNumberLoose(item && item.pnl);
+          const pnl = Number.isFinite(pnlNum) ? pnlNum : 0;
+          const retNum = parseNumberLoose(item && item.returnPct);
+
+          const tradeObj = {
+            account: acc,
+            symbol: String((item && item.symbol) || "").trim(),
+            tradeNumber: String((item && item.tradeNumber) ?? "").trim(),
+            side: String((item && item.side) || "").trim(),
+            entryTime,
+            exitTime,
+            entryTs,
+            exitTs,
+            durationMs,
+            entryPrice: (item && item.entryPrice !== null && item.entryPrice !== undefined) ? parseNumberLoose(item.entryPrice) : null,
+            exitPrice: (item && item.exitPrice !== null && item.exitPrice !== undefined) ? parseNumberLoose(item.exitPrice) : null,
+            sizeQty: (item && item.sizeQty !== null && item.sizeQty !== undefined) ? parseNumberLoose(item.sizeQty) : null,
+            sizeValue: (item && item.sizeValue !== null && item.sizeValue !== undefined) ? parseNumberLoose(item.sizeValue) : null,
+            pnl,
+            returnPct: Number.isFinite(retNum) ? retNum : null,
+            entryOrderId: String((item && item.entryOrderId) || "").trim(),
+            exitOrderId: String((item && item.exitOrderId) || "").trim()
+          };
+
+          const key = buildTradeKey(acc, tradeObj);
+          if (existingKeys.has(key)) {
+            skipped++;
+          } else {
+            existingKeys.add(key);
+            next.trades.push(tradeObj);
+            added++;
+          }
+        }
+
+        next.trades.sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0));
+        return { nextState: next, added, skipped };
+      }
+
+      function hasGhRepoConfig() {
+        return Boolean(ghConfig.owner && ghConfig.owner.trim() && ghConfig.repo && ghConfig.repo.trim());
+      }
+
+      function hasGhWriteConfig() {
+        return Boolean(hasGhRepoConfig() && ghConfig.token && ghConfig.token.trim());
+      }
+
+      function getHostedDbUrl() {
+        const path = (ghConfig.path || "data/trades.json").replace(/^\/+/, "");
+        if (hasGhRepoConfig()) {
+          const branch = (ghConfig.branch || "main").trim();
+          return `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner.trim())}/${encodeURIComponent(ghConfig.repo.trim())}/${encodeURIComponent(branch)}/${path}?t=${Date.now()}`;
+        }
+        return `${path}?t=${Date.now()}`;
+      }
+
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchHostedDatabase() {
+        const res = await fetchWithTimeout(getHostedDbUrl(), { cache: "no-store" }, 5000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return normalizeStateShape(await res.json());
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      async function commitDatabaseToGithub(nextState, commitMessage) {
+        const owner = ghConfig.owner.trim();
+        const repo = ghConfig.repo.trim();
+        const branch = (ghConfig.branch || "main").trim();
+        const path = (ghConfig.path || "data/trades.json").replace(/^\/+/, "");
+        const token = ghConfig.token.trim();
+
+        const payload = JSON.stringify({
+          updatedAt: new Date().toISOString(),
+          accounts: nextState.accounts,
+          accountMeta: nextState.accountMeta,
+          selectedAccounts: nextState.selectedAccounts,
+          trades: nextState.trades
+        }, null, 2);
+
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}`;
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          let sha = null;
+          const getRes = await fetchWithTimeout(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+            headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+          }, 8000);
+          if (getRes.ok) {
+            const j = await getRes.json();
+            sha = j.sha || null;
+          } else if (getRes.status !== 404) {
+            throw new Error(`GitHub GET error (${getRes.status})`);
+          }
+
+          const body = { message: commitMessage, content: utf8ToBase64(payload), branch };
+          if (sha) body.sha = sha;
+
+          const putRes = await fetchWithTimeout(apiUrl, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          }, 8000);
+
+          if (putRes.ok) return;
+          if (putRes.status === 409 && attempt === 0) continue;
+          throw new Error(`GitHub PUT error (${putRes.status})`);
+        }
+      }
+
+      function formatCurrency(val) {
+        const num = Number(val) || 0;
+        return num.toLocaleString("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatDurationMs(ms) {
+        if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "—";
+        if (ms === 0) return "0m";
+        const totalSec = Math.floor(ms / 1000);
+        if (totalSec < 60) return `${totalSec}s`;
+        const totalMin = Math.floor(totalSec / 60);
+        const days = Math.floor(totalMin / 1440);
+        const hours = Math.floor((totalMin % 1440) / 60);
+        const mins = totalMin % 60;
+        if (days > 0) return `${days}d ${hours}h`;
+        if (hours > 0) return `${hours}h ${mins}m`;
+        return `${mins}m`;
+      }
+
+      function getEarliestTradeLabelForAccount(acc) {
+        const accTrades = state.trades.filter(t => t.account === acc);
+        if (!accTrades.length) return "No trades yet";
+        let earliestTs = Infinity;
+        let label = "";
+        for (const t of accTrades) {
+          const ts = (Number(t.entryTs) > 0 && Number(t.exitTs) > 0)
+            ? Math.min(Number(t.entryTs), Number(t.exitTs))
+            : (Number(t.entryTs) || Number(t.exitTs) || 0);
+          if (ts > 0 && ts < earliestTs) {
+            earliestTs = ts;
+            label = t.entryTime || t.exitTime || "";
+          }
+        }
+        if (!Number.isFinite(earliestTs)) return "No trades yet";
+        return label || new Date(earliestTs).toISOString().slice(0, 16).replace("T", " ");
+      }
+
+      function getFilteredTrades() {
+        const activeSet = new Set(state.selectedAccounts);
+        const searchEl = document.getElementById("searchInput");
+        const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+        return state.trades
+          .filter(t => activeSet.has(t.account))
+          .filter(t => {
+            if (!q) return true;
+            const hay = `${t.account} ${t.symbol} ${t.side} #${t.tradeNumber} ${t.tradeNumber} ${t.exitTime}`.toLowerCase();
+            return hay.includes(q);
+          })
+          .sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0));
+      }
+
+      function getAccountBalanceAtEnd(acc) {
+        const meta = state.accountMeta[acc] || defaultAccountMeta();
+        const startBal = Number(meta.startBalance) || 0;
+        const pnlSum = state.trades
+          .filter(t => t.account === acc)
+          .reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
+        return startBal + pnlSum;
+      }
+
+      function buildSeries(trades, granularity) {
+        const activeAccounts = state.selectedAccounts;
+        if (!activeAccounts.length) return { labels: [], balances: [] };
+
+        const keyForTs = (ts) => {
+          const d = new Date(ts);
+          if (Number.isNaN(d.getTime())) return "Unknown";
+          const pad = n => String(n).padStart(2, "0");
+          if (granularity === "monthly") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+          if (granularity === "daily") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        };
+
+        const bucketOrder = [];
+        const bucketSet = new Set();
+        for (const t of trades) {
+          const k = keyForTs(t.exitTs || t.entryTs || 0);
+          if (!bucketSet.has(k)) { bucketSet.add(k); bucketOrder.push(k); }
+        }
+
+        const runningByAcc = new Map();
+        const accBucketPnl = new Map();
+        for (const acc of activeAccounts) {
+          const meta = state.accountMeta[acc] || defaultAccountMeta();
+          runningByAcc.set(acc, Number(meta.startBalance) || 0);
+          accBucketPnl.set(acc, new Map());
+        }
+
+        for (const t of trades) {
+          const k = keyForTs(t.exitTs || t.entryTs || 0);
+          const m = accBucketPnl.get(t.account);
+          if (m) m.set(k, (m.get(k) || 0) + (Number(t.pnl) || 0));
+        }
+
+        const balances = bucketOrder.map(k => {
+          let total = 0;
+          for (const acc of activeAccounts) {
+            const updated = (runningByAcc.get(acc) || 0) + (accBucketPnl.get(acc)?.get(k) || 0);
+            runningByAcc.set(acc, updated);
+            total += updated;
+          }
+          return Number(total.toFixed(2));
+        });
+
+        return { labels: bucketOrder, balances };
+      }
+
+      function renderAccountPills() {
+        const container = document.getElementById("accountPills");
+        if (!container) return;
+        container.innerHTML = "";
+
+        for (const acc of state.accounts) {
+          const isChecked = state.selectedAccounts.includes(acc);
+          const label = document.createElement("label");
+          label.className = `account-pill ${isChecked ? "active" : ""}`;
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = isChecked;
+          cb.addEventListener("change", () => {
+            if (cb.checked) {
+              if (!state.selectedAccounts.includes(acc)) state.selectedAccounts.push(acc);
+            } else {
+              state.selectedAccounts = state.selectedAccounts.filter(a => a !== acc);
+            }
+            saveLocalState();
+            renderAll();
+          });
+
+          const count = state.trades.filter(t => t.account === acc).length;
+          const meta = state.accountMeta[acc] || defaultAccountMeta();
+          const span = document.createElement("span");
+          span.textContent = `${acc} (${count} • start ${formatCurrency(meta.startBalance)})`;
+
+          label.appendChild(cb);
+          label.appendChild(span);
+          container.appendChild(label);
+        }
+      }
+
+      function renderKpis(trades) {
+        const totalPnl = trades.reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
+        const closedWithPnl = trades.filter(t => Math.abs(Number(t.pnl) || 0) > 1e-9);
+        const wins = closedWithPnl.filter(t => Number(t.pnl) > 0).length;
+        const losses = closedWithPnl.filter(t => Number(t.pnl) < 0).length;
+        const winRate = closedWithPnl.length ? ((wins / closedWithPnl.length) * 100).toFixed(1) : "0.0";
+        const activeBalance = state.selectedAccounts.reduce((sum, acc) => sum + getAccountBalanceAtEnd(acc), 0);
+
+        let bestTrade = null;
+        let worstTrade = null;
+        for (const t of trades) {
+          const p = Number(t.pnl) || 0;
+          if (!bestTrade || p > (Number(bestTrade.pnl) || 0)) bestTrade = t;
+          if (!worstTrade || p < (Number(worstTrade.pnl) || 0)) worstTrade = t;
+        }
+
+        const validDurations = trades
+          .map(t => t.durationMs)
+          .filter(d => typeof d === "number" && Number.isFinite(d) && d >= 0)
+          .sort((a, b) => a - b);
+
+        const avgDuration = validDurations.length
+          ? validDurations.reduce((a, b) => a + b, 0) / validDurations.length
+          : null;
+
+        const medianDuration = validDurations.length
+          ? (validDurations.length % 2 === 1
+              ? validDurations[Math.floor(validDurations.length / 2)]
+              : (validDurations[validDurations.length / 2 - 1] + validDurations[validDurations.length / 2]) / 2)
+          : null;
+
+        const startLabel = state.selectedAccounts.length === 1
+          ? `Start: ${getEarliestTradeLabelForAccount(state.selectedAccounts[0])}`
+          : `${state.selectedAccounts.length} accounts combined`;
+
+        const pnlEl = document.getElementById("kpiPnl");
+        pnlEl.textContent = formatCurrency(totalPnl);
+        pnlEl.className = `kpi-value ${totalPnl > 0 ? "pos" : totalPnl < 0 ? "neg" : ""}`;
+
+        document.getElementById("kpiBalance").textContent = formatCurrency(activeBalance);
+        document.getElementById("kpiBalanceSub").textContent =
+          state.selectedAccounts.length === 1
+            ? `Base ${formatCurrency(state.accountMeta[state.selectedAccounts[0]]?.startBalance ?? DEFAULT_START_BALANCE)} • ${startLabel}`
+            : startLabel;
+
+        document.getElementById("kpiPnlSub").textContent = `${trades.length} trades (${state.trades.length} total)`;
+        document.getElementById("kpiWinRate").textContent = `${winRate}%`;
+        document.getElementById("kpiWinSub").textContent = `${wins}W / ${losses}L`;
+
+        if (bestTrade && (Number(bestTrade.pnl) || 0) > 0) {
+          document.getElementById("kpiBest").textContent = formatCurrency(bestTrade.pnl);
+          document.getElementById("kpiBestSub").textContent = `#${bestTrade.tradeNumber || ""} ${bestTrade.symbol || "Trade"}`.trim();
+        } else {
+          document.getElementById("kpiBest").textContent = "$0.00";
+          document.getElementById("kpiBestSub").textContent = "—";
+        }
+
+        if (worstTrade && (Number(worstTrade.pnl) || 0) < 0) {
+          document.getElementById("kpiWorst").textContent = formatCurrency(worstTrade.pnl);
+          document.getElementById("kpiWorstSub").textContent = `#${worstTrade.tradeNumber || ""} ${worstTrade.symbol || "Trade"}`.trim();
+        } else {
+          document.getElementById("kpiWorst").textContent = "$0.00";
+          document.getElementById("kpiWorstSub").textContent = "—";
+        }
+
+        document.getElementById("kpiDuration").textContent = avgDuration !== null ? formatDurationMs(avgDuration) : "—";
+        document.getElementById("kpiDurationSub").textContent = medianDuration !== null
+          ? `Median: ${formatDurationMs(medianDuration)} (${validDurations.length} trades)`
+          : "No paired entry/exit times";
+      }
+
+      function renderChart(trades) {
+        if (typeof window.Chart !== "function") return;
+        const granEl = document.getElementById("granularitySelect");
+        const canvas = document.getElementById("balanceChart");
+        if (!granEl || !canvas) return;
+
+        const granularity = granEl.value;
+        const { labels, balances } = buildSeries(trades, granularity);
+        const viewLabel = state.selectedAccounts.length ? state.selectedAccounts.join(" + ") : "No Account Selected";
+        document.getElementById("chartTitle").textContent = `Equity Balance Curve (${viewLabel}) — ${granularity.toUpperCase()}`;
+
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+
+        chartInstance = new window.Chart(canvas.getContext("2d"), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [{
+              label: "Equity Balance (USD)",
+              data: balances,
+              borderColor: "#38bdf8",
+              backgroundColor: "rgba(56, 189, 248, 0.12)",
+              borderWidth: 2,
+              pointRadius: labels.length > 60 ? 0 : 2.5,
+              fill: true,
+              tension: 0.2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: { legend: { labels: { color: "#cbd5e1" } } },
+            scales: {
+              x: { ticks: { color: "#8fa0bc", maxTicksLimit: 8 }, grid: { color: "rgba(143, 160, 188, 0.1)" } },
+              y: { ticks: { color: "#8fa0bc", callback: v => "$" + Number(v).toLocaleString() }, grid: { color: "rgba(143, 160, 188, 0.1)" } }
+            }
+          }
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderTable(trades) {
+        const tbody = document.getElementById("tradeTableBody");
+        if (!tbody) return;
+        const sortedDesc = [...trades].sort((a, b) => (Number(b.exitTs) || 0) - (Number(a.exitTs) || 0)).slice(0, 300);
+
+        if (!sortedDesc.length) {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No trades match the current account selection or filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = sortedDesc.map(t => {
+          const pnl = Number(t.pnl) || 0;
+          const pnlClass = pnl > 0 ? "pos" : pnl < 0 ? "neg" : "";
+          const sideUpper = String(t.side || "").toUpperCase();
+          const sideClass = sideUpper === "LONG" ? "side-long" : sideUpper === "SHORT" ? "side-short" : "";
+          const pricesStr = (t.entryPrice != null || t.exitPrice != null)
+            ? `${t.entryPrice != null ? t.entryPrice : "—"} → ${t.exitPrice != null ? t.exitPrice : "—"}`
+            : "—";
+          const retStr = (typeof t.returnPct === "number" && Number.isFinite(t.returnPct))
+            ? `${t.returnPct > 0 ? "+" : ""}${t.returnPct.toFixed(2)}%`
+            : "—";
+
+          return `
+            <tr>
+              <td>${escapeHtml(t.exitTime || t.entryTime || "")}</td>
+              <td><span class="badge">${escapeHtml(t.account)}</span></td>
+              <td>#${escapeHtml(t.tradeNumber || "—")}</td>
+              <td><strong>${escapeHtml(t.symbol || "—")}</strong></td>
+              <td><span class="badge ${sideClass}">${escapeHtml(sideUpper || "—")}</span></td>
+              <td>${escapeHtml(formatDurationMs(t.durationMs))}</td>
+              <td>${escapeHtml(pricesStr)}</td>
+              <td>${escapeHtml(t.sizeQty != null && Number.isFinite(t.sizeQty) ? t.sizeQty : "—")}</td>
+              <td class="${pnlClass}">${formatCurrency(pnl)}</td>
+              <td class="${pnlClass}">${escapeHtml(retStr)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        try {
+          renderAccountPills();
+          const trades = getFilteredTrades();
+          const syncTag = hasGhWriteConfig()
+            ? `GitHub sync enabled (${ghConfig.owner}/${ghConfig.repo})`
+            : "Local mode (click GitHub Sync to configure)";
+          const sub = document.getElementById("activeViewSubtitle");
+          if (sub) {
+            sub.textContent = `${state.selectedAccounts.length ? `Accounts: ${state.selectedAccounts.join(", ")}` : "No account selected"} • ${syncTag}`;
+          }
+          renderKpis(trades);
+          renderTable(trades);
+          renderChart(trades);
+        } catch (err) {
+          setStatus("Render error: " + err.message);
+        }
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+      }
+
+      function wireControls() {
+        const uploadModal = document.getElementById("uploadModal");
+        const accountModal = document.getElementById("accountModal");
+        const repoModal = document.getElementById("repoModal");
+
+        const existingSelect = document.getElementById("existingAccountSelect");
+        const newAccountInput = document.getElementById("newAccountInput");
+        const uploadStartBalInput = document.getElementById("uploadStartBalanceInput");
+        const fileInput = document.getElementById("fileInput");
+        const pushCheckbox = document.getElementById("pushToGithubCheckbox");
+        const confirmUploadBtn = document.getElementById("confirmUploadBtn");
+
+        const metaAccountSelect = document.getElementById("metaAccountSelect");
+        const metaStartBalInput = document.getElementById("metaStartBalanceInput");
+        const metaDerivedInfo = document.getElementById("metaDerivedInfo");
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeAllModals();
+        });
+
+        [uploadModal, accountModal, repoModal].forEach(backdrop => {
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) closeAllModals();
+          });
+        });
+
+        function syncUploadAccountFields() {
+          const chosen = newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT;
+          const meta = state.accountMeta[chosen] || defaultAccountMeta(DEFAULT_START_BALANCE);
+          uploadStartBalInput.value = meta.startBalance;
+        }
+
+        document.getElementById("openUploadBtn").addEventListener("click", () => {
+          existingSelect.innerHTML = "";
+          for (const acc of state.accounts) {
+            const opt = document.createElement("option");
+            opt.value = acc;
+            opt.textContent = acc;
+            existingSelect.appendChild(opt);
+          }
+          newAccountInput.value = "";
+          fileInput.value = "";
+          syncUploadAccountFields();
+          pushCheckbox.checked = hasGhWriteConfig();
+          document.getElementById("uploadSyncHint").textContent = hasGhWriteConfig()
+            ? `Will merge with ${ghConfig.path || "data/trades.json"} in ${ghConfig.owner}/${ghConfig.repo} and commit.`
+            : "Saves locally in this browser; configure GitHub Sync to commit to data/trades.json.";
+          uploadModal.classList.add("open");
+        });
+
+        existingSelect.addEventListener("change", syncUploadAccountFields);
+        newAccountInput.addEventListener("input", syncUploadAccountFields);
+        document.getElementById("cancelUploadBtn").addEventListener("click", closeAllModals);
+
+        confirmUploadBtn.addEventListener("click", async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            alert("Please select a CSV or JSON file first.");
+            return;
+          }
+          const targetAccount = (newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT).trim();
+          const startBalance = parseNumberLoose(uploadStartBalInput.value);
+          const text = await file.text();
+          confirmUploadBtn.disabled = true;
+
+          try {
+            let imported = [];
+            if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
+              const parsed = safeParseJson(text, []);
+              const list = Array.isArray(parsed)
+                ? parsed
+                : (Array.isArray(parsed && parsed.trades) ? parsed.trades : (Array.isArray(parsed && parsed.rows) ? parsed.rows : []));
+              imported = list.map(item => ({ ...item, account: (item && item.account) || targetAccount }));
+            } else {
+              imported = parsePaperTradeHistoryCsv(text, targetAccount);
+            }
+
+            const override = { startBalance: Number.isFinite(startBalance) ? startBalance : DEFAULT_START_BALANCE };
+            const { nextState, added, skipped } = mergeIntoState(state, imported, targetAccount, override);
+            if (!nextState.selectedAccounts.includes(targetAccount)) nextState.selectedAccounts.push(targetAccount);
+            state = nextState;
+            saveLocalState();
+
+            if (pushCheckbox.checked) {
+              if (!hasGhWriteConfig()) {
+                alert("Saved locally. Configure GitHub Owner, Repo, and Token in GitHub Sync to push to data/trades.json.");
+                setStatus(`Saved locally (+${added} added, ${skipped} duplicates skipped).`);
+              } else {
+                setStatus("Committing to GitHub...");
+                await commitDatabaseToGithub(state, `Import ${targetAccount} (+${added} trades, ${skipped} dupes skipped)`);
+                setStatus(`Synced to GitHub: +${added} trades, ${skipped} duplicates skipped.`);
+              }
+            } else {
+              setStatus(`Saved locally: +${added} trades, ${skipped} duplicates skipped.`);
+            }
+
+            closeAllModals();
+            renderAll();
+          } catch (err) {
+            alert("Import error: " + err.message);
+            setStatus("Import error: " + err.message);
+          } finally {
+            confirmUploadBtn.disabled = false;
+          }
+        });
+
+        function syncAccountMetaForm() {
+          const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
+          const m = state.accountMeta[acc] || defaultAccountMeta();
+          metaStartBalInput.value = m.startBalance;
+          metaDerivedInfo.textContent = `Earliest trade date (derived): ${getEarliestTradeLabelForAccount(acc)}`;
+        }
+
+        document.getElementById("openAccountSetupBtn").addEventListener("click", () => {
+          metaAccountSelect.innerHTML = "";
+          for (const acc of state.accounts) {
+            const opt = document.createElement("option");
+            opt.value = acc;
+            opt.textContent = acc;
+            metaAccountSelect.appendChild(opt);
+          }
+          const initialAcc = state.selectedAccounts[0] || DEFAULT_ACCOUNT;
+          metaAccountSelect.value = state.accounts.includes(initialAcc) ? initialAcc : DEFAULT_ACCOUNT;
+          syncAccountMetaForm();
+          accountModal.classList.add("open");
+        });
+
+        metaAccountSelect.addEventListener("change", syncAccountMetaForm);
+        document.getElementById("resetStartBalanceBtn").addEventListener("click", () => {
+          metaStartBalInput.value = DEFAULT_START_BALANCE;
+        });
+
+        document.getElementById("clearAccountTradesBtn").addEventListener("click", async () => {
+          const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
+          if (!confirm(`Delete all stored trades for "${acc}"?`)) return;
+          state.trades = state.trades.filter(t => t.account !== acc);
+          saveLocalState();
+          syncAccountMetaForm();
+          renderAll();
+          setStatus(`Cleared trades for ${acc}.`);
+          if (hasGhWriteConfig()) {
+            try { await commitDatabaseToGithub(state, `Clear trades for ${acc}`); } catch {}
+          }
+        });
+
+        document.getElementById("cancelAccountBtn").addEventListener("click", closeAllModals);
+
+        document.getElementById("saveAccountMetaBtn").addEventListener("click", async () => {
+          const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
+          const sb = parseNumberLoose(metaStartBalInput.value);
+          state.accountMeta[acc] = defaultAccountMeta(Number.isFinite(sb) ? sb : DEFAULT_START_BALANCE);
+          saveLocalState();
+          closeAllModals();
+          renderAll();
+          setStatus(`Updated starting balance for ${acc}.`);
+          if (hasGhWriteConfig()) {
+            try { await commitDatabaseToGithub(state, `Update starting balance for ${acc}`); } catch {}
+          }
+        });
+
+        document.getElementById("pullRepoBtn").addEventListener("click", async () => {
+          try {
+            setStatus("Pulling hosted DB...");
+            const remote = await fetchHostedDatabase();
+            state = mergeIntoState(remote, state.trades, DEFAULT_ACCOUNT).nextState;
+            saveLocalState();
+            renderAll();
+            setStatus(`Pulled hosted DB (${state.trades.length} trades).`);
+          } catch (err) {
+            setStatus("Pull failed: " + err.message);
+          }
+        });
+
+        document.getElementById("openRepoConfigBtn").addEventListener("click", () => {
+          document.getElementById("ghOwnerInput").value = ghConfig.owner || "";
+          document.getElementById("ghRepoInput").value = ghConfig.repo || "";
+          document.getElementById("ghBranchInput").value = ghConfig.branch || "main";
+          document.getElementById("ghPathInput").value = ghConfig.path || "data/trades.json";
+          document.getElementById("ghTokenInput").value = ghConfig.token || "";
+          repoModal.classList.add("open");
+        });
+
+        document.getElementById("cancelRepoBtn").addEventListener("click", closeAllModals);
+
+        document.getElementById("saveRepoBtn").addEventListener("click", () => {
+          ghConfig = {
+            owner: document.getElementById("ghOwnerInput").value.trim(),
+            repo: document.getElementById("ghRepoInput").value.trim(),
+            branch: document.getElementById("ghBranchInput").value.trim() || "main",
+            path: (document.getElementById("ghPathInput").value.trim() || "data/trades.json").replace(/^\/+/, ""),
+            token: document.getElementById("ghTokenInput").value.trim()
+          };
+          saveGhConfig(ghConfig);
+          closeAllModals();
+          renderAll();
+          setStatus("Saved GitHub settings.");
+        });
+
+        document.getElementById("clearTokenBtn").addEventListener("click", () => {
+          ghConfig.token = "";
+          document.getElementById("ghTokenInput").value = "";
+          saveGhConfig(ghConfig);
+          renderAll();
+          setStatus("Cleared GitHub token.");
+        });
+
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+          const payload = JSON.stringify({
+            updatedAt: new Date().toISOString(),
+            accounts: state.accounts,
+            accountMeta: state.accountMeta,
+            selectedAccounts: state.selectedAccounts,
+            trades: state.trades
+          }, null, 2);
+          const blob = new Blob([payload], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `tv-trade-history-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setStatus("Exported JSON backup.");
+        });
+
+        document.getElementById("exportCsvBtn").addEventListener("click", () => {
+          const trades = getFilteredTrades();
+          const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+          const headers = [
+            "Account", "Trade number", "Symbol", "Side", "Entry time", "Exit time",
+            "Duration (sec)", "Entry price", "Exit price", "Size (qty)", "Size (value)",
+            "Net PnL USD", "Return %", "Entry Order ID", "Exit Order ID"
+          ];
+          const lines = [
+            headers.map(esc).join(","),
+            ...trades.map(t => [
+              t.account, t.tradeNumber, t.symbol, t.side, t.entryTime, t.exitTime,
+              t.durationMs != null ? Math.round(t.durationMs / 1000) : "",
+              t.entryPrice ?? "", t.exitPrice ?? "", t.sizeQty ?? "", t.sizeValue ?? "",
+              t.pnl, t.returnPct ?? "", t.entryOrderId, t.exitOrderId
+            ].map(esc).join(","))
+          ];
+          const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `tv-trade-history-export-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setStatus(`Exported ${trades.length} closed trades to CSV.`);
+        });
+
+        document.getElementById("selectAllBtn").addEventListener("click", () => {
+          state.selectedAccounts = [...state.accounts];
+          saveLocalState();
+          renderAll();
+        });
+
+        document.getElementById("onlyFirstBtn").addEventListener("click", () => {
+          state.selectedAccounts = [DEFAULT_ACCOUNT];
+          saveLocalState();
+          renderAll();
+        });
+
+        document.getElementById("granularitySelect").addEventListener("change", renderAll);
+        document.getElementById("searchInput").addEventListener("input", renderAll);
+      }
+
+      wireControls();
+      renderAll();
+
+      if (hasGhRepoConfig() || /^https?:/i.test(window.location.protocol)) {
+        fetchHostedDatabase()
+          .then(remote => {
+            state = mergeIntoState(remote, state.trades, DEFAULT_ACCOUNT).nextState;
+            saveLocalState();
+            renderAll();
+            setStatus(`Loaded hosted DB (${state.trades.length} trades).`);
+          })
+          .catch(() => {
+            setStatus("Using local cache.");
+          });
+      }
+    })();
+  </script>
+</body>
+</html>
