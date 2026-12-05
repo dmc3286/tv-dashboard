@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradingView Multi-Account Performance Dashboard</title>
+  <title>TradingView Trade History Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -32,7 +32,7 @@
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1340px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -74,7 +74,7 @@
       .header-actions { width: auto; }
     }
 
-    button, select, input[type="text"], input[type="password"] {
+    button, select, input[type="text"], input[type="number"], input[type="password"] {
       font: inherit;
       color: var(--text);
       background: var(--panel-2);
@@ -185,8 +185,8 @@
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
-    @media (min-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(5, 1fr); }
+    @media (min-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(6, 1fr); }
     }
 
     .kpi-card {
@@ -204,13 +204,13 @@
     }
 
     .kpi-value {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 700;
       margin-top: 4px;
     }
 
     .kpi-sub {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-top: 4px;
       overflow: hidden;
@@ -294,6 +294,18 @@
       color: #cbd5e1;
     }
 
+    .side-long {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .side-short {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -310,7 +322,7 @@
 
     .modal {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -330,6 +342,7 @@
     }
 
     .field input[type="text"],
+    .field input[type="number"],
     .field input[type="password"],
     .field select,
     .field input[type="file"] {
@@ -370,11 +383,12 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>TradingView Paper Balance Dashboard</h1>
+        <h1>TradingView Paper Trade History Dashboard</h1>
         <p id="activeViewSubtitle">Ready</p>
       </div>
       <div class="header-actions">
         <button class="primary" id="openUploadBtn" type="button">+ Upload &amp; Sync</button>
+        <button id="openAccountSetupBtn" type="button">Account Balances</button>
         <button id="pullRepoBtn" type="button">Pull Hosted DB</button>
         <button id="openRepoConfigBtn" type="button">GitHub Sync</button>
         <button id="exportJsonBtn" type="button">Backup JSON</button>
@@ -405,10 +419,10 @@
       <div class="kpi-card">
         <div class="kpi-label">Active Balance</div>
         <div class="kpi-value" id="kpiBalance">$0.00</div>
-        <div class="kpi-sub" id="kpiBalanceSub">Latest balance after</div>
+        <div class="kpi-sub" id="kpiBalanceSub">Start + Net PnL</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Realized PnL</div>
+        <div class="kpi-label">Realized Net PnL</div>
         <div class="kpi-value" id="kpiPnl">$0.00</div>
         <div class="kpi-sub" id="kpiPnlSub">0 trades</div>
       </div>
@@ -427,11 +441,16 @@
         <div class="kpi-value neg" id="kpiWorst">$0.00</div>
         <div class="kpi-sub" id="kpiWorstSub">—</div>
       </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Time in Trade</div>
+        <div class="kpi-value" id="kpiDuration">—</div>
+        <div class="kpi-sub" id="kpiDurationSub">Median: —</div>
+      </div>
     </section>
 
     <section class="chart-card">
       <div class="chart-header">
-        <h2 id="chartTitle">Account Balance Curve</h2>
+        <h2 id="chartTitle">Equity Balance Curve</h2>
         <span class="status-toast" id="statusMessage">Ready</span>
       </div>
       <div class="chart-wrap">
@@ -441,19 +460,23 @@
 
     <section class="table-card">
       <div class="table-toolbar">
-        <h2>Trade History</h2>
-        <input type="text" id="searchInput" placeholder="Filter symbol or action..." style="max-width:240px;" />
+        <h2>Closed Trade History</h2>
+        <input type="text" id="searchInput" placeholder="Filter symbol, long/short, or trade #..." style="max-width:260px;" />
       </div>
       <div class="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>Time</th>
+              <th>Exit Time</th>
               <th>Account</th>
-              <th>Balance Before</th>
-              <th>Balance After</th>
-              <th>Realized PnL</th>
-              <th>Action</th>
+              <th>Trade #</th>
+              <th>Symbol</th>
+              <th>Side</th>
+              <th>Duration</th>
+              <th>Entry → Exit</th>
+              <th>Size (Qty)</th>
+              <th>Net PnL USD</th>
+              <th>Return %</th>
             </tr>
           </thead>
           <tbody id="tradeTableBody"></tbody>
@@ -465,20 +488,24 @@
   <!-- Upload & Sync Modal -->
   <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
     <div class="modal">
-      <h3 id="uploadModalTitle">Import &amp; Update Hosted Database</h3>
+      <h3 id="uploadModalTitle">Import Trade History CSV / JSON</h3>
       <div class="field">
         <label for="existingAccountSelect">Choose Existing Account</label>
         <select id="existingAccountSelect"></select>
       </div>
       <div class="field">
         <label for="newAccountInput">Or Type New Account Name</label>
-        <input type="text" id="newAccountInput" placeholder="e.g., scalp_v2 or blofin_test" />
-        <div class="hint">If you type a new name, it overrides the dropdown above.</div>
+        <input type="text" id="newAccountInput" placeholder="e.g., tv_paper_alt" />
+        <div class="hint">If you type a new name, it overrides the dropdown above. Start date is derived from the earliest trade.</div>
       </div>
       <div class="field">
-        <label for="fileInput">Select CSV or JSON File</label>
+        <label for="uploadStartBalanceInput">Account Starting Balance (USD)</label>
+        <input type="number" id="uploadStartBalanceInput" step="0.01" placeholder="10000" />
+      </div>
+      <div class="field">
+        <label for="fileInput">Select Trade History CSV or JSON File</label>
         <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json" />
-        <div class="hint">Duplicates within the same account are automatically discarded before saving.</div>
+        <div class="hint">Pairs Exit &amp; Entry rows by Trade number, computes duration, and skips duplicates per account.</div>
       </div>
       <div class="field" style="margin-bottom:0;">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
@@ -490,6 +517,30 @@
       <div class="modal-footer">
         <button id="cancelUploadBtn" type="button">Cancel</button>
         <button class="primary" id="confirmUploadBtn" type="button">Import &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Starting Balance Modal -->
+  <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="modal">
+      <h3 id="accountModalTitle">Adjust or Reset Account Starting Balance</h3>
+      <div class="field">
+        <label for="metaAccountSelect">Account</label>
+        <select id="metaAccountSelect"></select>
+      </div>
+      <div class="field">
+        <label for="metaStartBalanceInput">Starting Balance (USD)</label>
+        <input type="number" id="metaStartBalanceInput" step="0.01" placeholder="10000" />
+        <div class="hint" id="metaDerivedInfo">Earliest trade date: —</div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="danger" id="clearAccountTradesBtn" type="button">Clear Account Trades</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="resetStartBalanceBtn" type="button">Reset to $10,000</button>
+          <button id="cancelAccountBtn" type="button">Cancel</button>
+          <button class="primary" id="saveAccountMetaBtn" type="button">Save Balance</button>
+        </div>
       </div>
     </div>
   </div>
@@ -532,9 +583,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "tv_multi_account_dashboard_v5";
+    const STORAGE_KEY = "tv_trade_history_v2";
     const GH_CONFIG_KEY = "tv_github_sync_config_v1";
     const DEFAULT_ACCOUNT = "dmc3286";
+    const DEFAULT_START_BALANCE = 10000;
 
     function inferDefaultGhConfig() {
       const hostParts = window.location.hostname.split(".");
@@ -567,21 +619,46 @@
     let state = loadState();
     let chartInstance = null;
 
+    function defaultAccountMeta(startBalance = DEFAULT_START_BALANCE) {
+      return {
+        startBalance: Number.isFinite(Number(startBalance)) ? Number(startBalance) : DEFAULT_START_BALANCE
+      };
+    }
+
     function normalizeStateShape(parsed) {
-      const rows = Array.isArray(parsed?.rows)
-        ? parsed.rows.map(r => ({ ...r, account: (r.account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT }))
+      const trades = Array.isArray(parsed?.trades)
+        ? parsed.trades.map(t => ({
+            ...t,
+            account: String(t.account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT
+          }))
         : [];
-      const accounts = Array.isArray(parsed?.accounts) && parsed.accounts.length
-        ? Array.from(new Set([DEFAULT_ACCOUNT, ...parsed.accounts.map(a => String(a).trim()).filter(Boolean)]))
-        : Array.from(new Set([DEFAULT_ACCOUNT, ...rows.map(r => r.account)]));
+
+      const rawMeta = parsed?.accountMeta && typeof parsed.accountMeta === "object" ? parsed.accountMeta : {};
+      const accountsSet = new Set([
+        DEFAULT_ACCOUNT,
+        ...(Array.isArray(parsed?.accounts) ? parsed.accounts.map(a => String(a).trim()).filter(Boolean) : []),
+        ...Object.keys(rawMeta).map(k => String(k).trim()).filter(Boolean),
+        ...trades.map(t => t.account)
+      ]);
+      const accounts = Array.from(accountsSet);
+
+      const accountMeta = {};
+      for (const acc of accounts) {
+        const m = rawMeta[acc] || {};
+        accountMeta[acc] = defaultAccountMeta(
+          m.startBalance !== undefined ? m.startBalance : DEFAULT_START_BALANCE
+        );
+      }
+
       const selectedAccounts = Array.isArray(parsed?.selectedAccounts) && parsed.selectedAccounts.length
         ? parsed.selectedAccounts.filter(a => accounts.includes(a))
         : [...accounts];
 
       return {
         accounts,
+        accountMeta,
         selectedAccounts: selectedAccounts.length ? selectedAccounts : [DEFAULT_ACCOUNT],
-        rows: rows.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0))
+        trades: trades.sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0))
       };
     }
 
@@ -594,8 +671,9 @@
       }
       return normalizeStateShape({
         accounts: [DEFAULT_ACCOUNT],
+        accountMeta: { [DEFAULT_ACCOUNT]: defaultAccountMeta(DEFAULT_START_BALANCE) },
         selectedAccounts: [DEFAULT_ACCOUNT],
-        rows: []
+        trades: []
       });
     }
 
@@ -603,29 +681,44 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function buildRowKey(account, row) {
-      const acc = String(account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
-      const timeNorm = String(row.time || "").trim();
-      const beforeNum = Number(row.before);
-      const afterNum = Number(row.after);
-      const pnlNum = Number(row.pnl);
-      const beforeStr = Number.isFinite(beforeNum) ? beforeNum.toFixed(6) : String(row.before ?? "");
-      const afterStr = Number.isFinite(afterNum) ? afterNum.toFixed(6) : String(row.after ?? "");
-      const pnlStr = Number.isFinite(pnlNum) ? pnlNum.toFixed(6) : String(row.pnl ?? "");
-      const actionStr = String(row.action ?? row.comment ?? "").trim();
-      return `${acc}||${timeNorm}||${beforeStr}||${afterStr}||${pnlStr}||${actionStr}`;
-    }
-
     function parseTimestamp(str) {
       if (!str) return NaN;
-      const isoCandidate = String(str).trim().replace(" ", "T");
+      const cleaned = String(str).replace(/\s*(UTC|EST|EDT|PST|PDT)\s*$/i, "").trim();
+      const isoCandidate = cleaned.replace(" ", "T");
       const t = Date.parse(isoCandidate);
       if (!Number.isNaN(t)) return t;
-      const fallback = Date.parse(str);
+      const fallback = Date.parse(cleaned);
       return Number.isNaN(fallback) ? NaN : fallback;
     }
 
-    function parseCsvText(text, fallbackAccount) {
+    function parseNumberLoose(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
+      if (!val) return NaN;
+      const cleaned = String(val)
+        .replace(/USD|USDT|USDC|%/gi, "")
+        .replace(/[$,\s+]/g, "")
+        .trim();
+      if (!cleaned) return NaN;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function buildTradeKey(account, trade) {
+      const acc = String(account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
+      const sym = String(trade.symbol || "").trim().toUpperCase();
+      const tradeNum = String(trade.tradeNumber ?? "").trim();
+      const exitOrderId = String(trade.exitOrderId || "").trim();
+      const entryOrderId = String(trade.entryOrderId || "").trim();
+      const pnl = Number(trade.pnl);
+      const pnlStr = Number.isFinite(pnl) ? pnl.toFixed(6) : "0.000000";
+
+      if (exitOrderId || entryOrderId) {
+        return `${acc}||${sym}||${tradeNum}||${entryOrderId}||${exitOrderId}||${pnlStr}`;
+      }
+      return `${acc}||${sym}||${tradeNum}||${trade.entryTime || ""}||${trade.exitTime || ""}||${pnlStr}`;
+    }
+
+    function parsePaperTradeHistoryCsv(text, fallbackAccount) {
       const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
       if (!lines.length) return [];
 
@@ -654,78 +747,189 @@
       }
 
       const headers = splitCsvLine(lines[0]).map(h => h.trim().toLowerCase());
-      const hasHeader = headers.some(h => h.includes("time") || h.includes("balance") || h.includes("pnl") || h.includes("action"));
+      const hasHeader = headers.some(h => h.includes("symbol") || h.includes("trade number") || h.includes("pnl"));
       const startIdx = hasHeader ? 1 : 0;
 
-      const idxTime = hasHeader ? headers.findIndex(h => h.includes("time")) : 0;
-      const idxBefore = hasHeader ? headers.findIndex(h => h.includes("before")) : 1;
-      const idxAfter = hasHeader ? headers.findIndex(h => h.includes("after")) : 2;
-      const idxPnl = hasHeader ? headers.findIndex(h => h.includes("pnl")) : 3;
-      const idxAction = hasHeader ? headers.findIndex(h => h.includes("action") || h.includes("comment")) : 5;
+      const findCol = (pred, fallbackIdx) => {
+        if (!hasHeader) return fallbackIdx;
+        const idx = headers.findIndex(pred);
+        return idx >= 0 ? idx : fallbackIdx;
+      };
+
+      const idxSymbol = findCol(h => h === "symbol" || h.includes("symbol"), 0);
+      const idxTradeNum = findCol(h => h.includes("trade number") || h === "trade_number", 1);
+      const idxType = findCol(h => h === "type", 2);
+      const idxTime = findCol(h => h.includes("date and time") || h.includes("time"), 3);
+      const idxOrderId = findCol(h => h.includes("order id"), 4);
+      const idxPrice = findCol(h => h === "price", 6);
+      const idxSizeQty = findCol(h => h.includes("size (qty)") || h === "size", 7);
+      const idxSizeVal = findCol(h => h.includes("size (value)"), 8);
+      const idxPnl = findCol(h => h.includes("net pnl"), 9);
+      const idxReturnPct = findCol(h => h.includes("return %"), 10);
       const idxAccount = hasHeader ? headers.findIndex(h => h === "account") : -1;
 
-      const parsed = [];
+      const grouped = new Map();
+
       for (let i = startIdx; i < lines.length; i++) {
         const cols = splitCsvLine(lines[i]);
-        const time = cols[idxTime] ?? "";
-        const before = Number(cols[idxBefore]);
-        const after = Number(cols[idxAfter]);
-        const rawPnl = idxPnl >= 0 ? Number(cols[idxPnl]) : NaN;
-        const pnl = Number.isFinite(rawPnl)
-          ? rawPnl
-          : (Number.isFinite(before) && Number.isFinite(after) ? after - before : 0);
-        const action = idxAction >= 0 ? (cols[idxAction] ?? "") : "";
-        const account = idxAccount >= 0 && cols[idxAccount]?.trim()
-          ? cols[idxAccount].trim()
-          : fallbackAccount;
+        const symbol = (cols[idxSymbol] ?? "").trim();
+        const tradeNum = (cols[idxTradeNum] ?? "").trim();
+        const type = (cols[idxType] ?? "").trim();
+        const timeStr = (cols[idxTime] ?? "").trim();
+        const orderId = (cols[idxOrderId] ?? "").trim();
+        const price = parseNumberLoose(cols[idxPrice]);
+        const sizeQty = parseNumberLoose(cols[idxSizeQty]);
+        const sizeVal = parseNumberLoose(cols[idxSizeVal]);
+        const pnl = parseNumberLoose(cols[idxPnl]);
+        const returnPct = parseNumberLoose(cols[idxReturnPct]);
+        const account = idxAccount >= 0 && cols[idxAccount]?.trim() ? cols[idxAccount].trim() : fallbackAccount;
 
-        const ts = parseTimestamp(time);
-        if (!time && Number.isNaN(ts)) continue;
+        if (!symbol && !timeStr) continue;
 
-        parsed.push({
-          account,
-          time,
-          ts: Number.isNaN(ts) ? 0 : ts,
-          before: Number.isFinite(before) ? before : 0,
-          after: Number.isFinite(after) ? after : 0,
-          pnl,
-          action
+        const ts = parseTimestamp(timeStr);
+        const typeLower = type.toLowerCase();
+        const isExit = typeLower.startsWith("exit");
+        const isEntry = typeLower.startsWith("entry");
+        const side = typeLower.includes("long") ? "long" : (typeLower.includes("short") ? "short" : "");
+
+        const groupKey = `${account}||${symbol.toUpperCase()}||${tradeNum || `row_${i}`}`;
+        if (!grouped.has(groupKey)) {
+          grouped.set(groupKey, {
+            account,
+            symbol,
+            tradeNumber: tradeNum || String(i),
+            side,
+            entryTime: "",
+            exitTime: "",
+            entryTs: 0,
+            exitTs: 0,
+            entryPrice: null,
+            exitPrice: null,
+            sizeQty: Number.isFinite(sizeQty) ? sizeQty : null,
+            sizeValue: Number.isFinite(sizeVal) ? sizeVal : null,
+            pnl: Number.isFinite(pnl) ? pnl : 0,
+            returnPct: Number.isFinite(returnPct) ? returnPct : null,
+            entryOrderId: "",
+            exitOrderId: ""
+          });
+        }
+
+        const g = grouped.get(groupKey);
+        if (side) g.side = side;
+        if (Number.isFinite(pnl)) g.pnl = pnl;
+        if (Number.isFinite(returnPct)) g.returnPct = returnPct;
+        if (Number.isFinite(sizeQty)) g.sizeQty = sizeQty;
+        if (Number.isFinite(sizeVal)) g.sizeValue = sizeVal;
+
+        if (isExit) {
+          g.exitTime = timeStr;
+          g.exitTs = Number.isNaN(ts) ? 0 : ts;
+          g.exitPrice = Number.isFinite(price) ? price : null;
+          g.exitOrderId = orderId;
+        } else if (isEntry) {
+          g.entryTime = timeStr;
+          g.entryTs = Number.isNaN(ts) ? 0 : ts;
+          g.entryPrice = Number.isFinite(price) ? price : null;
+          g.entryOrderId = orderId;
+        } else if (!g.exitTime) {
+          g.exitTime = timeStr;
+          g.exitTs = Number.isNaN(ts) ? 0 : ts;
+          g.exitPrice = Number.isFinite(price) ? price : null;
+        }
+      }
+
+      const outTrades = [];
+      for (const g of grouped.values()) {
+        const hasEntryAndExit = g.entryTs > 0 && g.exitTs > 0 && g.exitTs >= g.entryTs;
+        outTrades.push({
+          ...g,
+          exitTime: g.exitTime || g.entryTime,
+          exitTs: g.exitTs || g.entryTs,
+          durationMs: hasEntryAndExit ? (g.exitTs - g.entryTs) : null
         });
       }
-      return parsed;
+
+      return outTrades;
     }
 
-    function mergeIntoState(targetState, incomingRows, defaultAccount) {
+    function mergeIntoState(targetState, incomingTrades, defaultAccount, accountOverride = null) {
       const next = normalizeStateShape(targetState);
-      const existingKeys = new Set(next.rows.map(r => buildRowKey(r.account, r)));
+      const existingKeys = new Set(next.trades.map(t => buildTradeKey(t.account, t)));
       let added = 0;
       let skipped = 0;
 
-      for (const item of incomingRows) {
-        const acc = String(item.account || defaultAccount || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
-        if (!next.accounts.includes(acc)) next.accounts.push(acc);
-        const timeStr = String(item.time || "").trim();
-        const ts = Number.isFinite(Number(item.ts)) && Number(item.ts) > 0
-          ? Number(item.ts)
-          : parseTimestamp(timeStr) || 0;
-        const before = Number(item.before) || 0;
-        const after = Number(item.after) || 0;
-        const pnl = Number.isFinite(Number(item.pnl)) ? Number(item.pnl) : (after - before);
-        const action = String(item.action ?? item.comment ?? "");
+      const targetAccDefault = String(defaultAccount || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
+      if (!next.accounts.includes(targetAccDefault)) {
+        next.accounts.push(targetAccDefault);
+      }
+      if (!next.accountMeta[targetAccDefault]) {
+        next.accountMeta[targetAccDefault] = defaultAccountMeta(DEFAULT_START_BALANCE);
+      }
+      if (accountOverride) {
+        next.accountMeta[targetAccDefault] = defaultAccountMeta(
+          accountOverride.startBalance ?? next.accountMeta[targetAccDefault].startBalance
+        );
+      }
 
-        const rowObj = { account: acc, time: timeStr, ts, before, after, pnl, action };
-        const key = buildRowKey(acc, rowObj);
+      for (const item of incomingTrades) {
+        const acc = String(item.account || targetAccDefault).trim() || targetAccDefault;
+        if (!next.accounts.includes(acc)) {
+          next.accounts.push(acc);
+        }
+        if (!next.accountMeta[acc]) {
+          next.accountMeta[acc] = defaultAccountMeta(
+            accountOverride?.startBalance ?? DEFAULT_START_BALANCE
+          );
+        }
 
+        const entryTime = String(item.entryTime || "").trim();
+        const exitTime = String(item.exitTime || "").trim();
+        const entryTs = Number.isFinite(Number(item.entryTs)) && Number(item.entryTs) > 0
+          ? Number(item.entryTs)
+          : (parseTimestamp(entryTime) || 0);
+        const exitTs = Number.isFinite(Number(item.exitTs)) && Number(item.exitTs) > 0
+          ? Number(item.exitTs)
+          : (parseTimestamp(exitTime) || entryTs || 0);
+
+        const durationMs = (typeof item.durationMs === "number" && Number.isFinite(item.durationMs) && item.durationMs >= 0)
+          ? item.durationMs
+          : ((entryTs > 0 && exitTs >= entryTs) ? (exitTs - entryTs) : null);
+
+        const pnlNum = parseNumberLoose(item.pnl);
+        const pnl = Number.isFinite(pnlNum) ? pnlNum : 0;
+        const retNum = parseNumberLoose(item.returnPct);
+
+        const tradeObj = {
+          account: acc,
+          symbol: String(item.symbol || "").trim(),
+          tradeNumber: String(item.tradeNumber ?? "").trim(),
+          side: String(item.side || "").trim(),
+          entryTime,
+          exitTime,
+          entryTs,
+          exitTs,
+          durationMs,
+          entryPrice: item.entryPrice !== null && item.entryPrice !== undefined ? parseNumberLoose(item.entryPrice) : null,
+          exitPrice: item.exitPrice !== null && item.exitPrice !== undefined ? parseNumberLoose(item.exitPrice) : null,
+          sizeQty: item.sizeQty !== null && item.sizeQty !== undefined ? parseNumberLoose(item.sizeQty) : null,
+          sizeValue: item.sizeValue !== null && item.sizeValue !== undefined ? parseNumberLoose(item.sizeValue) : null,
+          pnl,
+          returnPct: Number.isFinite(retNum) ? retNum : null,
+          entryOrderId: String(item.entryOrderId || "").trim(),
+          exitOrderId: String(item.exitOrderId || "").trim()
+        };
+
+        const key = buildTradeKey(acc, tradeObj);
         if (existingKeys.has(key)) {
           skipped++;
         } else {
           existingKeys.add(key);
-          next.rows.push(rowObj);
+          next.trades.push(tradeObj);
           added++;
         }
       }
 
-      next.rows.sort((a, b) => a.ts - b.ts);
+      next.trades.sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0));
       return { nextState: next, added, skipped };
     }
 
@@ -789,8 +993,9 @@
       const contentPayload = JSON.stringify({
         updatedAt: new Date().toISOString(),
         accounts: nextState.accounts,
+        accountMeta: nextState.accountMeta,
         selectedAccounts: nextState.selectedAccounts,
-        rows: nextState.rows
+        trades: nextState.trades
       }, null, 2);
 
       const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}`;
@@ -826,21 +1031,61 @@
       });
     }
 
-    function extractSymbolLabel(action) {
-      const match = String(action || "").match(/(?:symbol\s+)([A-Z0-9:._-]+)/i);
-      return match ? match[1] : (String(action || "").slice(0, 28) || "Trade");
+    function formatDurationMs(ms) {
+      if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "—";
+      if (ms === 0) return "0m";
+      const totalSec = Math.floor(ms / 1000);
+      if (totalSec < 60) return `${totalSec}s`;
+      const totalMin = Math.floor(totalSec / 60);
+      const days = Math.floor(totalMin / 1440);
+      const hours = Math.floor((totalMin % 1440) / 60);
+      const mins = totalMin % 60;
+      if (days > 0) return `${days}d ${hours}h`;
+      if (hours > 0) return `${hours}h ${mins}m`;
+      return `${mins}m`;
     }
 
-    function getFilteredRows() {
+    function getEarliestTradeLabelForAccount(acc) {
+      const accTrades = state.trades.filter(t => t.account === acc);
+      if (!accTrades.length) return "No trades yet";
+      let earliestTs = Infinity;
+      let earliestLabel = "";
+      for (const t of accTrades) {
+        const ts = (Number(t.entryTs) > 0 && Number(t.exitTs) > 0)
+          ? Math.min(Number(t.entryTs), Number(t.exitTs))
+          : (Number(t.entryTs) || Number(t.exitTs) || 0);
+        if (ts > 0 && ts < earliestTs) {
+          earliestTs = ts;
+          earliestLabel = t.entryTime || t.exitTime || "";
+        }
+      }
+      if (!Number.isFinite(earliestTs)) return "No trades yet";
+      return earliestLabel || new Date(earliestTs).toISOString().slice(0, 16).replace("T", " ");
+    }
+
+    function getFilteredTrades() {
       const activeSet = new Set(state.selectedAccounts);
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      return state.rows
-        .filter(r => activeSet.has(r.account))
-        .filter(r => !q || `${r.account} ${r.action} ${r.time}`.toLowerCase().includes(q))
-        .sort((a, b) => a.ts - b.ts);
+      return state.trades
+        .filter(t => activeSet.has(t.account))
+        .filter(t => {
+          if (!q) return true;
+          const hay = `${t.account} ${t.symbol} ${t.side} #${t.tradeNumber} ${t.tradeNumber} ${t.exitTime}`.toLowerCase();
+          return hay.includes(q);
+        })
+        .sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0));
     }
 
-    function buildSeries(rows, granularity) {
+    function getAccountBalanceAtEnd(acc) {
+      const meta = state.accountMeta[acc] || defaultAccountMeta();
+      const startBal = Number(meta.startBalance) || 0;
+      const pnlSum = state.trades
+        .filter(t => t.account === acc)
+        .reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
+      return startBal + pnlSum;
+    }
+
+    function buildSeries(trades, granularity) {
       const activeAccounts = state.selectedAccounts;
       if (!activeAccounts.length) return { labels: [], balances: [] };
 
@@ -850,36 +1095,44 @@
         const pad = n => String(n).padStart(2, "0");
         if (granularity === "monthly") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
         if (granularity === "daily") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       };
 
       const bucketOrder = [];
       const bucketSet = new Set();
-      for (const r of rows) {
-        const k = keyForTs(r.ts);
+      for (const t of trades) {
+        const k = keyForTs(t.exitTs || t.entryTs || 0);
         if (!bucketSet.has(k)) {
           bucketSet.add(k);
           bucketOrder.push(k);
         }
       }
 
-      const lastBalanceByAcc = new Map();
-      const accBucketLastBal = new Map();
-      for (const acc of activeAccounts) accBucketLastBal.set(acc, new Map());
+      const runningByAcc = new Map();
+      const accBucketPnl = new Map();
+      for (const acc of activeAccounts) {
+        const meta = state.accountMeta[acc] || defaultAccountMeta();
+        runningByAcc.set(acc, Number(meta.startBalance) || 0);
+        accBucketPnl.set(acc, new Map());
+      }
 
-      for (const r of rows) {
-        const k = keyForTs(r.ts);
-        accBucketLastBal.get(r.account).set(k, Number(r.after) || 0);
+      for (const t of trades) {
+        const k = keyForTs(t.exitTs || t.entryTs || 0);
+        const mapForAcc = accBucketPnl.get(t.account);
+        if (mapForAcc) {
+          mapForAcc.set(k, (mapForAcc.get(k) || 0) + (Number(t.pnl) || 0));
+        }
       }
 
       const balances = bucketOrder.map(k => {
-        let sum = 0;
+        let total = 0;
         for (const acc of activeAccounts) {
-          const mapForAcc = accBucketLastBal.get(acc);
-          if (mapForAcc.has(k)) lastBalanceByAcc.set(acc, mapForAcc.get(k));
-          if (lastBalanceByAcc.has(acc)) sum += lastBalanceByAcc.get(acc);
+          const delta = accBucketPnl.get(acc)?.get(k) || 0;
+          const updated = (runningByAcc.get(acc) || 0) + delta;
+          runningByAcc.set(acc, updated);
+          total += updated;
         }
-        return Number(sum.toFixed(2));
+        return Number(total.toFixed(2));
       });
 
       return { labels: bucketOrder, balances };
@@ -907,9 +1160,10 @@
           renderAll();
         });
 
-        const count = state.rows.filter(r => r.account === acc).length;
+        const count = state.trades.filter(t => t.account === acc).length;
+        const meta = state.accountMeta[acc] || defaultAccountMeta();
         const span = document.createElement("span");
-        span.textContent = `${acc} (${count})`;
+        span.textContent = `${acc} (${count} • start ${formatCurrency(meta.startBalance)})`;
 
         label.appendChild(cb);
         label.appendChild(span);
@@ -917,67 +1171,87 @@
       }
     }
 
-    function renderKpis(rows) {
-      const totalPnl = rows.reduce((sum, r) => sum + (Number(r.pnl) || 0), 0);
-      const closedWithPnl = rows.filter(r => Math.abs(Number(r.pnl) || 0) > 1e-9);
-      const wins = closedWithPnl.filter(r => Number(r.pnl) > 0).length;
-      const losses = closedWithPnl.filter(r => Number(r.pnl) < 0).length;
+    function renderKpis(trades) {
+      const totalPnl = trades.reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
+      const closedWithPnl = trades.filter(t => Math.abs(Number(t.pnl) || 0) > 1e-9);
+      const wins = closedWithPnl.filter(t => Number(t.pnl) > 0).length;
+      const losses = closedWithPnl.filter(t => Number(t.pnl) < 0).length;
       const winRate = closedWithPnl.length ? ((wins / closedWithPnl.length) * 100).toFixed(1) : "0.0";
 
-      let latestSum = 0;
-      for (const acc of state.selectedAccounts) {
-        const accRows = state.rows.filter(r => r.account === acc).sort((a, b) => a.ts - b.ts);
-        if (accRows.length) latestSum += Number(accRows[accRows.length - 1].after) || 0;
+      const activeBalance = state.selectedAccounts.reduce((sum, acc) => sum + getAccountBalanceAtEnd(acc), 0);
+
+      let bestTrade = null;
+      let worstTrade = null;
+      for (const t of trades) {
+        const p = Number(t.pnl) || 0;
+        if (!bestTrade || p > (Number(bestTrade.pnl) || 0)) bestTrade = t;
+        if (!worstTrade || p < (Number(worstTrade.pnl) || 0)) worstTrade = t;
       }
 
-      let bestRow = null;
-      let worstRow = null;
-      for (const r of rows) {
-        const p = Number(r.pnl) || 0;
-        if (!bestRow || p > (Number(bestRow.pnl) || 0)) bestRow = r;
-        if (!worstRow || p < (Number(worstRow.pnl) || 0)) worstRow = r;
-      }
+      const validDurations = trades
+        .map(t => t.durationMs)
+        .filter(d => typeof d === "number" && Number.isFinite(d) && d >= 0)
+        .sort((a, b) => a - b);
+
+      const avgDuration = validDurations.length
+        ? validDurations.reduce((a, b) => a + b, 0) / validDurations.length
+        : null;
+
+      const medianDuration = validDurations.length
+        ? (validDurations.length % 2 === 1
+            ? validDurations[Math.floor(validDurations.length / 2)]
+            : (validDurations[validDurations.length / 2 - 1] + validDurations[validDurations.length / 2]) / 2)
+        : null;
+
+      const startLabel = state.selectedAccounts.length === 1
+        ? `Start: ${getEarliestTradeLabelForAccount(state.selectedAccounts[0])}`
+        : `${state.selectedAccounts.length} accounts combined`;
 
       const pnlEl = document.getElementById("kpiPnl");
       pnlEl.textContent = formatCurrency(totalPnl);
       pnlEl.className = `kpi-value ${totalPnl > 0 ? "pos" : totalPnl < 0 ? "neg" : ""}`;
 
-      document.getElementById("kpiBalance").textContent = formatCurrency(latestSum);
+      document.getElementById("kpiBalance").textContent = formatCurrency(activeBalance);
       document.getElementById("kpiBalanceSub").textContent =
         state.selectedAccounts.length === 1
-          ? state.selectedAccounts[0]
-          : `Combined (${state.selectedAccounts.length} accts)`;
+          ? `Base ${formatCurrency(state.accountMeta[state.selectedAccounts[0]]?.startBalance ?? DEFAULT_START_BALANCE)} • ${startLabel}`
+          : startLabel;
 
-      document.getElementById("kpiPnlSub").textContent = `${rows.length} rows (${state.rows.length} total)`;
+      document.getElementById("kpiPnlSub").textContent = `${trades.length} trades (${state.trades.length} total)`;
       document.getElementById("kpiWinRate").textContent = `${winRate}%`;
       document.getElementById("kpiWinSub").textContent = `${wins}W / ${losses}L`;
 
-      if (bestRow && (Number(bestRow.pnl) || 0) > 0) {
-        document.getElementById("kpiBest").textContent = formatCurrency(bestRow.pnl);
-        document.getElementById("kpiBestSub").textContent = `${extractSymbolLabel(bestRow.action)} • ${bestRow.time}`;
+      if (bestTrade && (Number(bestTrade.pnl) || 0) > 0) {
+        document.getElementById("kpiBest").textContent = formatCurrency(bestTrade.pnl);
+        document.getElementById("kpiBestSub").textContent = `#${bestTrade.tradeNumber || ""} ${bestTrade.symbol || "Trade"}`.trim();
       } else {
         document.getElementById("kpiBest").textContent = "$0.00";
         document.getElementById("kpiBestSub").textContent = "—";
       }
 
-      if (worstRow && (Number(worstRow.pnl) || 0) < 0) {
-        document.getElementById("kpiWorst").textContent = formatCurrency(worstRow.pnl);
-        document.getElementById("kpiWorstSub").textContent = `${extractSymbolLabel(worstRow.action)} • ${worstRow.time}`;
+      if (worstTrade && (Number(worstTrade.pnl) || 0) < 0) {
+        document.getElementById("kpiWorst").textContent = formatCurrency(worstTrade.pnl);
+        document.getElementById("kpiWorstSub").textContent = `#${worstTrade.tradeNumber || ""} ${worstTrade.symbol || "Trade"}`.trim();
       } else {
         document.getElementById("kpiWorst").textContent = "$0.00";
         document.getElementById("kpiWorstSub").textContent = "—";
       }
+
+      document.getElementById("kpiDuration").textContent = avgDuration !== null ? formatDurationMs(avgDuration) : "—";
+      document.getElementById("kpiDurationSub").textContent = medianDuration !== null
+        ? `Median: ${formatDurationMs(medianDuration)} (${validDurations.length} trades)`
+        : "No paired entry/exit times";
     }
 
-    function renderChart(rows) {
+    function renderChart(trades) {
       if (typeof Chart === "undefined") return;
       const granularity = document.getElementById("granularitySelect").value;
-      const { labels, balances } = buildSeries(rows, granularity);
+      const { labels, balances } = buildSeries(trades, granularity);
 
       const viewLabel = state.selectedAccounts.length
         ? state.selectedAccounts.join(" + ")
         : "No Account Selected";
-      document.getElementById("chartTitle").textContent = `Balance Curve (${viewLabel}) — ${granularity.toUpperCase()}`;
+      document.getElementById("chartTitle").textContent = `Equity Balance Curve (${viewLabel}) — ${granularity.toUpperCase()}`;
 
       const ctx = document.getElementById("balanceChart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
@@ -987,7 +1261,7 @@
         data: {
           labels,
           datasets: [{
-            label: "Account Balance (USD)",
+            label: "Equity Balance (USD)",
             data: balances,
             borderColor: "#38bdf8",
             backgroundColor: "rgba(56, 189, 248, 0.12)",
@@ -1016,26 +1290,39 @@
       });
     }
 
-    function renderTable(rows) {
+    function renderTable(trades) {
       const tbody = document.getElementById("tradeTableBody");
-      const sortedDesc = [...rows].sort((a, b) => b.ts - a.ts).slice(0, 300);
+      const sortedDesc = [...trades].sort((a, b) => (Number(b.exitTs) || 0) - (Number(a.exitTs) || 0)).slice(0, 300);
 
       if (!sortedDesc.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">No rows match the current account selection or filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No trades match the current account selection or filter.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = sortedDesc.map(r => {
-        const pnl = Number(r.pnl) || 0;
+      tbody.innerHTML = sortedDesc.map(t => {
+        const pnl = Number(t.pnl) || 0;
         const pnlClass = pnl > 0 ? "pos" : pnl < 0 ? "neg" : "";
+        const sideUpper = String(t.side || "").toUpperCase();
+        const sideClass = sideUpper === "LONG" ? "side-long" : sideUpper === "SHORT" ? "side-short" : "";
+        const pricesStr = (t.entryPrice != null || t.exitPrice != null)
+          ? `${t.entryPrice != null ? t.entryPrice : "—"} → ${t.exitPrice != null ? t.exitPrice : "—"}`
+          : "—";
+        const retStr = (typeof t.returnPct === "number" && Number.isFinite(t.returnPct))
+          ? `${t.returnPct > 0 ? "+" : ""}${t.returnPct.toFixed(2)}%`
+          : "—";
+
         return `
           <tr>
-            <td>${escapeHtml(r.time)}</td>
-            <td><span class="badge">${escapeHtml(r.account)}</span></td>
-            <td>${formatCurrency(r.before)}</td>
-            <td>${formatCurrency(r.after)}</td>
+            <td>${escapeHtml(t.exitTime || t.entryTime || "")}</td>
+            <td><span class="badge">${escapeHtml(t.account)}</span></td>
+            <td>#${escapeHtml(t.tradeNumber || "—")}</td>
+            <td><strong>${escapeHtml(t.symbol || "—")}</strong></td>
+            <td><span class="badge ${sideClass}">${escapeHtml(sideUpper || "—")}</span></td>
+            <td>${escapeHtml(formatDurationMs(t.durationMs))}</td>
+            <td>${escapeHtml(pricesStr)}</td>
+            <td>${escapeHtml(t.sizeQty != null && Number.isFinite(t.sizeQty) ? t.sizeQty : "—")}</td>
             <td class="${pnlClass}">${formatCurrency(pnl)}</td>
-            <td>${escapeHtml(r.action)}</td>
+            <td class="${pnlClass}">${escapeHtml(retStr)}</td>
           </tr>
         `;
       }).join("");
@@ -1055,25 +1342,38 @@
 
     function renderAll() {
       renderAccountPills();
-      const rows = getFilteredRows();
+      const trades = getFilteredTrades();
       const syncTag = hasGhWriteConfig()
         ? `GitHub sync enabled (${ghConfig.owner}/${ghConfig.repo})`
         : "Local cache mode (click GitHub Sync to configure)";
       document.getElementById("activeViewSubtitle").textContent =
         `${state.selectedAccounts.length ? `Accounts: ${state.selectedAccounts.join(", ")}` : "No account selected"} • ${syncTag}`;
-      renderKpis(rows);
-      renderChart(rows);
-      renderTable(rows);
+      renderKpis(trades);
+      renderChart(trades);
+      renderTable(trades);
     }
 
     function wireControls() {
       const uploadModal = document.getElementById("uploadModal");
       const existingSelect = document.getElementById("existingAccountSelect");
       const newAccountInput = document.getElementById("newAccountInput");
+      const uploadStartBalInput = document.getElementById("uploadStartBalanceInput");
       const fileInput = document.getElementById("fileInput");
       const pushCheckbox = document.getElementById("pushToGithubCheckbox");
       const confirmUploadBtn = document.getElementById("confirmUploadBtn");
+
+      const accountModal = document.getElementById("accountModal");
+      const metaAccountSelect = document.getElementById("metaAccountSelect");
+      const metaStartBalInput = document.getElementById("metaStartBalanceInput");
+      const metaDerivedInfo = document.getElementById("metaDerivedInfo");
+
       const repoModal = document.getElementById("repoModal");
+
+      function syncUploadAccountFields() {
+        const chosen = newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT;
+        const meta = state.accountMeta[chosen] || defaultAccountMeta(DEFAULT_START_BALANCE);
+        uploadStartBalInput.value = meta.startBalance;
+      }
 
       document.getElementById("openUploadBtn").addEventListener("click", () => {
         existingSelect.innerHTML = "";
@@ -1085,12 +1385,16 @@
         }
         newAccountInput.value = "";
         fileInput.value = "";
+        syncUploadAccountFields();
         pushCheckbox.checked = hasGhWriteConfig();
         document.getElementById("uploadSyncHint").textContent = hasGhWriteConfig()
           ? `Will merge with latest ${ghConfig.path || "data/trades.json"} in ${ghConfig.owner}/${ghConfig.repo} and commit.`
           : "No GitHub token saved yet—data will save in this browser unless you open GitHub Sync.";
         uploadModal.classList.add("open");
       });
+
+      existingSelect.addEventListener("change", syncUploadAccountFields);
+      newAccountInput.addEventListener("input", syncUploadAccountFields);
 
       document.getElementById("cancelUploadBtn").addEventListener("click", () => {
         uploadModal.classList.remove("open");
@@ -1104,30 +1408,37 @@
         }
 
         const targetAccount = (newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT).trim();
+        const startBalance = parseNumberLoose(uploadStartBalInput.value);
         const text = await file.text();
         confirmUploadBtn.disabled = true;
 
         try {
-          let importedRows = [];
+          let importedTrades = [];
           if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
             const parsed = JSON.parse(text);
-            const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.rows) ? parsed.rows : []);
-            importedRows = list.map(item => ({ ...item, account: item.account || targetAccount }));
+            const list = Array.isArray(parsed)
+              ? parsed
+              : (Array.isArray(parsed.trades) ? parsed.trades : (Array.isArray(parsed.rows) ? parsed.rows : []));
+            importedTrades = list.map(item => ({ ...item, account: item.account || targetAccount }));
           } else {
-            importedRows = parseCsvText(text, targetAccount);
+            importedTrades = parsePaperTradeHistoryCsv(text, targetAccount);
           }
 
           let baseState = state;
           if (hasGhRepoConfig()) {
             try {
               const remoteState = await fetchHostedDatabase();
-              baseState = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT).nextState;
+              baseState = mergeIntoState(remoteState, state.trades, DEFAULT_ACCOUNT).nextState;
             } catch {
               baseState = state;
             }
           }
 
-          const { nextState, added, skipped } = mergeIntoState(baseState, importedRows, targetAccount);
+          const override = {
+            startBalance: Number.isFinite(startBalance) ? startBalance : DEFAULT_START_BALANCE
+          };
+
+          const { nextState, added, skipped } = mergeIntoState(baseState, importedTrades, targetAccount, override);
           if (!nextState.selectedAccounts.includes(targetAccount)) {
             nextState.selectedAccounts.push(targetAccount);
           }
@@ -1142,12 +1453,12 @@
               setStatus("Committing merged database to GitHub...");
               await commitDatabaseToGithub(
                 state,
-                `Update trades DB for ${targetAccount} (+${added} rows, ${skipped} dupes skipped)`
+                `Update trade history DB for ${targetAccount} (+${added} trades, ${skipped} dupes skipped)`
               );
-              setStatus(`Hosted DB updated for "${targetAccount}": +${added} added, ${skipped} duplicates skipped.`);
+              setStatus(`Hosted DB updated for "${targetAccount}": +${added} trades, ${skipped} duplicates skipped.`);
             }
           } else {
-            setStatus(`Saved locally for "${targetAccount}": +${added} added, ${skipped} duplicates skipped.`);
+            setStatus(`Saved locally for "${targetAccount}": +${added} trades, ${skipped} duplicates skipped.`);
           }
 
           uploadModal.classList.remove("open");
@@ -1160,14 +1471,85 @@
         }
       });
 
+      function syncAccountMetaForm() {
+        const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
+        const m = state.accountMeta[acc] || defaultAccountMeta();
+        metaStartBalInput.value = m.startBalance;
+        metaDerivedInfo.textContent = `Earliest trade date (derived): ${getEarliestTradeLabelForAccount(acc)}`;
+      }
+
+      document.getElementById("openAccountSetupBtn").addEventListener("click", () => {
+        metaAccountSelect.innerHTML = "";
+        for (const acc of state.accounts) {
+          const opt = document.createElement("option");
+          opt.value = acc;
+          opt.textContent = acc;
+          metaAccountSelect.appendChild(opt);
+        }
+        const initialAcc = state.selectedAccounts[0] || DEFAULT_ACCOUNT;
+        metaAccountSelect.value = state.accounts.includes(initialAcc) ? initialAcc : DEFAULT_ACCOUNT;
+        syncAccountMetaForm();
+        accountModal.classList.add("open");
+      });
+
+      metaAccountSelect.addEventListener("change", syncAccountMetaForm);
+
+      document.getElementById("resetStartBalanceBtn").addEventListener("click", () => {
+        metaStartBalInput.value = DEFAULT_START_BALANCE;
+      });
+
+      document.getElementById("clearAccountTradesBtn").addEventListener("click", async () => {
+        const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
+        if (!confirm(`Delete all stored trades for account "${acc}"?`)) return;
+        state.trades = state.trades.filter(t => t.account !== acc);
+        saveLocalState();
+        syncAccountMetaForm();
+        renderAll();
+        if (hasGhWriteConfig()) {
+          try {
+            await commitDatabaseToGithub(state, `Clear trades for ${acc}`);
+            setStatus(`Cleared trades for ${acc} and synced to GitHub.`);
+          } catch (err) {
+            setStatus(`Cleared locally; GitHub sync warning: ${err.message}`);
+          }
+        } else {
+          setStatus(`Cleared trades for ${acc} locally.`);
+        }
+      });
+
+      document.getElementById("cancelAccountBtn").addEventListener("click", () => {
+        accountModal.classList.remove("open");
+      });
+
+      document.getElementById("saveAccountMetaBtn").addEventListener("click", async () => {
+        const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
+        const sb = parseNumberLoose(metaStartBalInput.value);
+        state.accountMeta[acc] = defaultAccountMeta(Number.isFinite(sb) ? sb : DEFAULT_START_BALANCE);
+        saveLocalState();
+        accountModal.classList.remove("open");
+        renderAll();
+
+        if (hasGhWriteConfig()) {
+          try {
+            setStatus(`Saving ${acc} starting balance to GitHub...`);
+            await commitDatabaseToGithub(state, `Update starting balance for ${acc}`);
+            setStatus(`Updated ${acc} starting balance & synced to GitHub.`);
+          } catch (err) {
+            setStatus(`Saved locally; GitHub sync warning: ${err.message}`);
+          }
+        } else {
+          setStatus(`Saved starting balance for ${acc}.`);
+        }
+      });
+
       document.getElementById("pullRepoBtn").addEventListener("click", async () => {
         try {
           setStatus("Pulling hosted database...");
           const remoteState = await fetchHostedDatabase();
-          state = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT).nextState;
+          state = mergeIntoState(remoteState, state.trades, DEFAULT_ACCOUNT).nextState;
           saveLocalState();
           renderAll();
-          setStatus(`Synced with hosted DB (${state.rows.length} total rows).`);
+          setStatus(`Synced with hosted DB (${state.trades.length} total trades).`);
         } catch (err) {
           setStatus("Could not pull hosted DB: " + err.message);
         }
@@ -1212,69 +1594,32 @@
         const payload = JSON.stringify({
           updatedAt: new Date().toISOString(),
           accounts: state.accounts,
+          accountMeta: state.accountMeta,
           selectedAccounts: state.selectedAccounts,
-          rows: state.rows
+          trades: state.trades
         }, null, 2);
         const blob = new Blob([payload], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `tv-dashboard-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `tv-trade-history-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setStatus("Exported JSON backup.");
       });
 
       document.getElementById("exportCsvBtn").addEventListener("click", () => {
-        const rows = getFilteredRows();
+        const trades = getFilteredTrades();
         const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-        const headers = ["Account", "Time", "Balance before", "Balance after", "Realized PnL (value)", "Action"];
+        const headers = [
+          "Account", "Trade number", "Symbol", "Side", "Entry time", "Exit time",
+          "Duration (sec)", "Entry price", "Exit price", "Size (qty)", "Size (value)",
+          "Net PnL USD", "Return %", "Entry Order ID", "Exit Order ID"
+        ];
         const lines = [
           headers.map(esc).join(","),
-          ...rows.map(r => [r.account, r.time, r.before, r.after, r.pnl, r.action].map(esc).join(","))
-        ];
-        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `tv-dashboard-export-${new Date().toISOString().slice(0, 10)}.csv`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setStatus(`Exported ${rows.length} rows to CSV.`);
-      });
-
-      document.getElementById("selectAllBtn").addEventListener("click", () => {
-        state.selectedAccounts = [...state.accounts];
-        saveLocalState();
-        renderAll();
-      });
-
-      document.getElementById("onlyFirstBtn").addEventListener("click", () => {
-        state.selectedAccounts = [DEFAULT_ACCOUNT];
-        saveLocalState();
-        renderAll();
-      });
-
-      document.getElementById("granularitySelect").addEventListener("change", renderAll);
-      document.getElementById("searchInput").addEventListener("input", renderAll);
-    }
-
-    wireControls();
-    renderAll();
-
-    (async () => {
-      if (hasGhRepoConfig() || window.location.protocol.startsWith("http")) {
-        try {
-          const remoteState = await fetchHostedDatabase();
-          state = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT).nextState;
-          saveLocalState();
-          renderAll();
-          setStatus(`Loaded hosted DB (${state.rows.length} rows).`);
-        } catch (err) {
-          setStatus(`Hosted DB not loaded (${err.message}); using local cache.`);
-        }
-      }
-    })();
-  </script>
-</body>
-</html>
+          ...trades.map(t => [
+            t.account, t.tradeNumber, t.symbol, t.side, t.entryTime, t.exitTime,
+            t.durationMs != null ? Math.round(t.durationMs / 1000) : "",
+            t.entryPrice ?? "", t.exitPrice ?? "", t.sizeQty ?? "", t.sizeValue ?? "",
+            t.pnl,
