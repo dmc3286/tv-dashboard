@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradingView Trade History Dashboard</title>
+  <title>Trade Dashboard — v0.6</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -31,7 +31,7 @@
     }
 
     .container {
-      max-width: 1340px;
+      max-width: 1360px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -49,8 +49,25 @@
       margin-bottom: 16px;
     }
 
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
     .brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .version-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
 
     .header-actions {
       display: flex;
@@ -121,6 +138,96 @@
     .account-pill input { margin: 0; accent-color: var(--accent); }
     .right-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+    .date-slider-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .date-slider-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .date-slider-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .date-range-readout {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dual-range-wrap {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+    }
+
+    .range-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .range-fill {
+      position: absolute;
+      top: -1px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .dual-range-wrap input[type="range"] {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      margin: 0;
+      background: transparent;
+      pointer-events: none;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 28px;
+    }
+
+    .dual-range-wrap input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
+
+    .dual-range-wrap input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -129,7 +236,7 @@
     }
 
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (min-width: 1080px) { .kpi-grid { grid-template-columns: repeat(6, 1fr); } }
+    @media (min-width: 1120px) { .kpi-grid { grid-template-columns: repeat(7, 1fr); } }
 
     .kpi-card {
       background: var(--panel);
@@ -138,9 +245,9 @@
       padding: 14px;
     }
 
-    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 1.18rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kpi-label { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.14rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
@@ -230,7 +337,10 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>TradingView Paper Trade History Dashboard</h1>
+        <div class="brand-title-row">
+          <h1 id="dashboardHeading">Trade Dashboard</h1>
+          <span class="version-pill" id="versionBadge">v0.6</span>
+        </div>
         <p id="activeViewSubtitle">Ready</p>
       </div>
       <div class="header-actions">
@@ -262,11 +372,28 @@
       </div>
     </section>
 
+    <section class="date-slider-card">
+      <div class="date-slider-header">
+        <span class="date-slider-title">Date Range Filter</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="date-range-readout" id="dateRangeReadout">All available dates</span>
+          <button id="resetDateRangeBtn" type="button" style="padding:5px 10px;font-size:0.78rem;">Reset Range</button>
+        </div>
+      </div>
+      <div class="dual-range-wrap">
+        <div class="range-track">
+          <div class="range-fill" id="rangeFill" style="left:0%;width:100%;"></div>
+        </div>
+        <input type="range" id="dateMinSlider" min="0" max="100" value="0" aria-label="Range From" />
+        <input type="range" id="dateMaxSlider" min="0" max="100" value="100" aria-label="Range To" />
+      </div>
+    </section>
+
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Active Balance</div>
         <div class="kpi-value" id="kpiBalance">$0.00</div>
-        <div class="kpi-sub" id="kpiBalanceSub">Start + Net PnL</div>
+        <div class="kpi-sub" id="kpiBalanceSub">Balance + Net PnL</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Realized Net PnL</div>
@@ -277,6 +404,11 @@
         <div class="kpi-label">Win Rate</div>
         <div class="kpi-value" id="kpiWinRate">0.0%</div>
         <div class="kpi-sub" id="kpiWinSub">0W / 0L</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Profit Factor</div>
+        <div class="kpi-value" id="kpiProfitFactor">—</div>
+        <div class="kpi-sub" id="kpiProfitFactorSub">Gross Profit / Loss</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Best Trade</div>
@@ -297,7 +429,7 @@
 
     <section class="chart-card">
       <div class="chart-header">
-        <h2 id="chartTitle">Equity Balance Curve</h2>
+        <h2 id="chartTitle">Trade Dashboard — Balance Curve</h2>
         <span class="status-toast" id="statusMessage">Ready</span>
       </div>
       <div class="chart-wrap">
@@ -307,7 +439,7 @@
 
     <section class="table-card">
       <div class="table-toolbar">
-        <h2>Closed Trade History</h2>
+        <h2>Trade Dashboard — Closed Trades</h2>
         <input type="text" id="searchInput" placeholder="Filter symbol, long/short, or trade #..." style="max-width:260px;" />
       </div>
       <div class="table-scroll">
@@ -335,7 +467,7 @@
   <!-- Upload Modal -->
   <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3>Import Trade History CSV / JSON</h3>
+      <h3>Trade Dashboard — Import CSV / JSON</h3>
       <div class="field">
         <label for="existingAccountSelect">Choose Existing Account</label>
         <select id="existingAccountSelect"></select>
@@ -343,10 +475,10 @@
       <div class="field">
         <label for="newAccountInput">Or Type New Account Name</label>
         <input type="text" id="newAccountInput" placeholder="e.g., tv_paper_alt" />
-        <div class="hint">Start date is derived automatically from the earliest trade.</div>
+        <div class="hint">First trade timestamp sets the initial date automatically.</div>
       </div>
       <div class="field">
-        <label for="uploadStartBalanceInput">Account Starting Balance (USD)</label>
+        <label for="uploadStartBalanceInput">Account Balance (USD)</label>
         <input type="number" id="uploadStartBalanceInput" step="0.01" placeholder="10000" />
       </div>
       <div class="field">
@@ -367,18 +499,18 @@
     </div>
   </div>
 
-  <!-- Account Starting Balance Modal -->
+  <!-- Account Balance Modal -->
   <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3>Adjust or Reset Account Starting Balance</h3>
+      <h3>Trade Dashboard — Account Balance</h3>
       <div class="field">
         <label for="metaAccountSelect">Account</label>
         <select id="metaAccountSelect"></select>
       </div>
       <div class="field">
-        <label for="metaStartBalanceInput">Starting Balance (USD)</label>
+        <label for="metaStartBalanceInput">Account Balance (USD)</label>
         <input type="number" id="metaStartBalanceInput" step="0.01" placeholder="10000" />
-        <div class="hint" id="metaDerivedInfo">Earliest trade date: —</div>
+        <div class="hint" id="metaDerivedInfo">First trade date: —</div>
       </div>
       <div class="modal-footer" style="justify-content:space-between;">
         <button class="danger" id="clearAccountTradesBtn" type="button">Clear Account Trades</button>
@@ -394,7 +526,7 @@
   <!-- GitHub Sync Modal -->
   <div class="modal-backdrop" id="repoModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3>GitHub Hosted Database Settings</h3>
+      <h3>Trade Dashboard — GitHub Sync</h3>
       <div class="grid-2">
         <div class="field">
           <label for="ghOwnerInput">GitHub Owner</label>
@@ -429,10 +561,25 @@
 
   <script>
     (function () {
+      const APP_VERSION = "0.6";
       const STORAGE_KEY = "tv_trade_history_v2";
       const GH_CONFIG_KEY = "tv_github_sync_config_v1";
       const DEFAULT_ACCOUNT = "dmc3286";
-      const DEFAULT_START_BALANCE = 10000;
+      const DEFAULT_INITIAL_BALANCE = 10000;
+
+      // Increments minor step (0.6 -> 0.7 -> ... -> 0.10 -> 0.11) until major bump is requested
+      function nextMinorVersion(verStr) {
+        const parts = String(verStr || "0.6").split(".");
+        const major = parseInt(parts[0], 10) || 0;
+        const minor = (parseInt(parts[1], 10) || 0) + 1;
+        return `${major}.${minor}`;
+      }
+
+      document.title = `Trade Dashboard — v${APP_VERSION}`;
+      const h1El = document.getElementById("dashboardHeading");
+      if (h1El) h1El.textContent = "Trade Dashboard";
+      const verBadgeEl = document.getElementById("versionBadge");
+      if (verBadgeEl) verBadgeEl.textContent = `v${APP_VERSION}`;
 
       function setStatus(msg) {
         const el = document.getElementById("statusMessage");
@@ -469,9 +616,9 @@
         try { localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg)); } catch {}
       }
 
-      function defaultAccountMeta(startBalance = DEFAULT_START_BALANCE) {
-        const n = Number(startBalance);
-        return { startBalance: Number.isFinite(n) ? n : DEFAULT_START_BALANCE };
+      function defaultAccountMeta(initialBalance = DEFAULT_INITIAL_BALANCE) {
+        const n = Number(initialBalance);
+        return { startBalance: Number.isFinite(n) ? n : DEFAULT_INITIAL_BALANCE };
       }
 
       function normalizeStateShape(parsed) {
@@ -498,7 +645,7 @@
         for (const acc of accounts) {
           const m = rawMeta[acc] || {};
           accountMeta[acc] = defaultAccountMeta(
-            m.startBalance !== undefined ? m.startBalance : DEFAULT_START_BALANCE
+            m.startBalance !== undefined ? m.startBalance : DEFAULT_INITIAL_BALANCE
           );
         }
 
@@ -507,6 +654,7 @@
           : [...accounts];
 
         return {
+          version: (parsed && parsed.version) || APP_VERSION,
           accounts,
           accountMeta,
           selectedAccounts: selectedAccounts.length ? selectedAccounts : [DEFAULT_ACCOUNT],
@@ -520,20 +668,27 @@
           if (raw) return normalizeStateShape(safeParseJson(raw, {}));
         } catch {}
         return normalizeStateShape({
+          version: APP_VERSION,
           accounts: [DEFAULT_ACCOUNT],
-          accountMeta: { [DEFAULT_ACCOUNT]: defaultAccountMeta(DEFAULT_START_BALANCE) },
+          accountMeta: { [DEFAULT_ACCOUNT]: defaultAccountMeta(DEFAULT_INITIAL_BALANCE) },
           selectedAccounts: [DEFAULT_ACCOUNT],
           trades: []
         });
       }
 
       function saveLocalState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        try {
+          state.version = APP_VERSION;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
       }
 
       let ghConfig = loadGhConfig();
       let state = loadState();
       let chartInstance = null;
+
+      // Date slider bounds (timestamps in ms)
+      let sliderBounds = { minTs: 0, maxTs: 0, activeMinTs: null, activeMaxTs: null };
 
       function parseTimestamp(str) {
         if (!str) return NaN;
@@ -704,7 +859,7 @@
 
         const targetAcc = String(defaultAccount || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
         if (!next.accounts.includes(targetAcc)) next.accounts.push(targetAcc);
-        if (!next.accountMeta[targetAcc]) next.accountMeta[targetAcc] = defaultAccountMeta(DEFAULT_START_BALANCE);
+        if (!next.accountMeta[targetAcc]) next.accountMeta[targetAcc] = defaultAccountMeta(DEFAULT_INITIAL_BALANCE);
         if (accountOverride) {
           next.accountMeta[targetAcc] = defaultAccountMeta(
             accountOverride.startBalance ?? next.accountMeta[targetAcc].startBalance
@@ -718,7 +873,7 @@
             next.accountMeta[acc] = defaultAccountMeta(
               accountOverride && accountOverride.startBalance !== undefined
                 ? accountOverride.startBalance
-                : DEFAULT_START_BALANCE
+                : DEFAULT_INITIAL_BALANCE
             );
           }
 
@@ -821,6 +976,7 @@
         const token = ghConfig.token.trim();
 
         const payload = JSON.stringify({
+          version: APP_VERSION,
           updatedAt: new Date().toISOString(),
           accounts: nextState.accounts,
           accountMeta: nextState.accountMeta,
@@ -885,7 +1041,13 @@
         return `${mins}m`;
       }
 
-      function getEarliestTradeLabelForAccount(acc) {
+      function formatShortDate(ts) {
+        const d = new Date(Number(ts));
+        if (Number.isNaN(d.getTime())) return "—";
+        return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function getFirstTradeLabelForAccount(acc) {
         const accTrades = state.trades.filter(t => t.account === acc);
         if (!accTrades.length) return "No trades yet";
         let earliestTs = Infinity;
@@ -900,15 +1062,94 @@
           }
         }
         if (!Number.isFinite(earliestTs)) return "No trades yet";
-        return label || new Date(earliestTs).toISOString().slice(0, 16).replace("T", " ");
+        return label || formatShortDate(earliestTs);
+      }
+
+      function syncDateSlidersForSelectedAccounts() {
+        const minSlider = document.getElementById("dateMinSlider");
+        const maxSlider = document.getElementById("dateMaxSlider");
+        const fillEl = document.getElementById("rangeFill");
+        const readoutEl = document.getElementById("dateRangeReadout");
+        if (!minSlider || !maxSlider) return;
+
+        const activeSet = new Set(state.selectedAccounts);
+        const timestamps = state.trades
+          .filter(t => activeSet.has(t.account))
+          .map(t => Number(t.exitTs) || Number(t.entryTs) || 0)
+          .filter(ts => ts > 0);
+
+        if (!timestamps.length) {
+          sliderBounds = { minTs: 0, maxTs: 0, activeMinTs: null, activeMaxTs: null };
+          minSlider.min = 0; minSlider.max = 100; minSlider.value = 0; minSlider.disabled = true;
+          maxSlider.min = 0; maxSlider.max = 100; maxSlider.value = 100; maxSlider.disabled = true;
+          if (fillEl) { fillEl.style.left = "0%"; fillEl.style.width = "100%"; }
+          if (readoutEl) readoutEl.textContent = "No trades in selected accounts";
+          return;
+        }
+
+        const minTs = Math.min(...timestamps);
+        const maxTs = Math.max(...timestamps);
+        const prevMinBounds = sliderBounds.minTs;
+        const prevMaxBounds = sliderBounds.maxTs;
+
+        const boundsChanged = (minTs !== prevMinBounds || maxTs !== prevMaxBounds);
+        let activeMinTs = sliderBounds.activeMinTs;
+        let activeMaxTs = sliderBounds.activeMaxTs;
+
+        if (activeMinTs === null || activeMaxTs === null || boundsChanged) {
+          activeMinTs = minTs;
+          activeMaxTs = maxTs;
+        } else {
+          activeMinTs = Math.max(minTs, Math.min(maxTs, activeMinTs));
+          activeMaxTs = Math.max(minTs, Math.min(maxTs, activeMaxTs));
+          if (activeMinTs > activeMaxTs) activeMinTs = activeMaxTs;
+        }
+
+        sliderBounds = { minTs, maxTs, activeMinTs, activeMaxTs };
+
+        minSlider.disabled = (maxTs === minTs);
+        maxSlider.disabled = (maxTs === minTs);
+        minSlider.min = minTs;
+        minSlider.max = maxTs;
+        maxSlider.min = minTs;
+        maxSlider.max = maxTs;
+
+        minSlider.value = activeMinTs;
+        maxSlider.value = activeMaxTs;
+
+        const span = maxTs - minTs;
+        const leftPct = span > 0 ? ((activeMinTs - minTs) / span) * 100 : 0;
+        const rightPct = span > 0 ? ((activeMaxTs - minTs) / span) * 100 : 100;
+        if (fillEl) {
+          fillEl.style.left = `${leftPct}%`;
+          fillEl.style.width = `${Math.max(0, rightPct - leftPct)}%`;
+        }
+
+        if (readoutEl) {
+          const isFull = (activeMinTs <= minTs && activeMaxTs >= maxTs);
+          readoutEl.textContent = isFull
+            ? `${formatShortDate(minTs)} – ${formatShortDate(maxTs)} (All)`
+            : `${formatShortDate(activeMinTs)} – ${formatShortDate(activeMaxTs)}`;
+        }
       }
 
       function getFilteredTrades() {
         const activeSet = new Set(state.selectedAccounts);
         const searchEl = document.getElementById("searchInput");
         const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+
+        const hasDateFilter = sliderBounds.activeMinTs !== null && sliderBounds.activeMaxTs !== null;
+        const minTs = sliderBounds.activeMinTs ?? -Infinity;
+        const maxTs = sliderBounds.activeMaxTs ?? Infinity;
+
         return state.trades
           .filter(t => activeSet.has(t.account))
+          .filter(t => {
+            if (!hasDateFilter) return true;
+            const ts = Number(t.exitTs) || Number(t.entryTs) || 0;
+            if (!ts) return true;
+            return ts >= minTs && ts <= maxTs;
+          })
           .filter(t => {
             if (!q) return true;
             const hay = `${t.account} ${t.symbol} ${t.side} #${t.tradeNumber} ${t.tradeNumber} ${t.exitTime}`.toLowerCase();
@@ -919,11 +1160,11 @@
 
       function getAccountBalanceAtEnd(acc) {
         const meta = state.accountMeta[acc] || defaultAccountMeta();
-        const startBal = Number(meta.startBalance) || 0;
+        const initialBal = Number(meta.startBalance) || 0;
         const pnlSum = state.trades
           .filter(t => t.account === acc)
           .reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
-        return startBal + pnlSum;
+        return initialBal + pnlSum;
       }
 
       function buildSeries(trades, granularity) {
@@ -999,7 +1240,7 @@
           const count = state.trades.filter(t => t.account === acc).length;
           const meta = state.accountMeta[acc] || defaultAccountMeta();
           const span = document.createElement("span");
-          span.textContent = `${acc} (${count} • start ${formatCurrency(meta.startBalance)})`;
+          span.textContent = `${acc} (${count} • ${formatCurrency(meta.startBalance)})`;
 
           label.appendChild(cb);
           label.appendChild(span);
@@ -1014,6 +1255,34 @@
         const losses = closedWithPnl.filter(t => Number(t.pnl) < 0).length;
         const winRate = closedWithPnl.length ? ((wins / closedWithPnl.length) * 100).toFixed(1) : "0.0";
         const activeBalance = state.selectedAccounts.reduce((sum, acc) => sum + getAccountBalanceAtEnd(acc), 0);
+
+        const grossProfit = trades
+          .map(t => Number(t.pnl) || 0)
+          .filter(p => p > 0)
+          .reduce((a, b) => a + b, 0);
+        const grossLossAbs = Math.abs(
+          trades
+            .map(t => Number(t.pnl) || 0)
+            .filter(p => p < 0)
+            .reduce((a, b) => a + b, 0)
+        );
+
+        const pfEl = document.getElementById("kpiProfitFactor");
+        const pfSubEl = document.getElementById("kpiProfitFactorSub");
+        if (grossLossAbs > 0) {
+          const pf = grossProfit / grossLossAbs;
+          pfEl.textContent = pf.toFixed(2);
+          pfEl.className = `kpi-value ${pf >= 1 ? "pos" : "neg"}`;
+          pfSubEl.textContent = `${formatCurrency(grossProfit)} / ${formatCurrency(grossLossAbs)}`;
+        } else if (grossProfit > 0) {
+          pfEl.textContent = "∞";
+          pfEl.className = "kpi-value pos";
+          pfSubEl.textContent = `${formatCurrency(grossProfit)} profit / $0.00 loss`;
+        } else {
+          pfEl.textContent = "—";
+          pfEl.className = "kpi-value";
+          pfSubEl.textContent = "Gross Profit / Loss";
+        }
 
         let bestTrade = null;
         let worstTrade = null;
@@ -1038,8 +1307,8 @@
               : (validDurations[validDurations.length / 2 - 1] + validDurations[validDurations.length / 2]) / 2)
           : null;
 
-        const startLabel = state.selectedAccounts.length === 1
-          ? `Start: ${getEarliestTradeLabelForAccount(state.selectedAccounts[0])}`
+        const firstTradeLabel = state.selectedAccounts.length === 1
+          ? `First trade: ${getFirstTradeLabelForAccount(state.selectedAccounts[0])}`
           : `${state.selectedAccounts.length} accounts combined`;
 
         const pnlEl = document.getElementById("kpiPnl");
@@ -1049,8 +1318,8 @@
         document.getElementById("kpiBalance").textContent = formatCurrency(activeBalance);
         document.getElementById("kpiBalanceSub").textContent =
           state.selectedAccounts.length === 1
-            ? `Base ${formatCurrency(state.accountMeta[state.selectedAccounts[0]]?.startBalance ?? DEFAULT_START_BALANCE)} • ${startLabel}`
-            : startLabel;
+            ? `Bal ${formatCurrency(state.accountMeta[state.selectedAccounts[0]]?.startBalance ?? DEFAULT_INITIAL_BALANCE)} • ${firstTradeLabel}`
+            : firstTradeLabel;
 
         document.getElementById("kpiPnlSub").textContent = `${trades.length} trades (${state.trades.length} total)`;
         document.getElementById("kpiWinRate").textContent = `${winRate}%`;
@@ -1058,7 +1327,8 @@
 
         if (bestTrade && (Number(bestTrade.pnl) || 0) > 0) {
           document.getElementById("kpiBest").textContent = formatCurrency(bestTrade.pnl);
-          document.getElementById("kpiBestSub").textContent = `#${bestTrade.tradeNumber || ""} ${bestTrade.symbol || "Trade"}`.trim();
+          const bestDate = bestTrade.exitTime || bestTrade.entryTime || formatShortDate(bestTrade.exitTs);
+          document.getElementById("kpiBestSub").textContent = `${bestDate} • ${bestTrade.symbol || ""}`;
         } else {
           document.getElementById("kpiBest").textContent = "$0.00";
           document.getElementById("kpiBestSub").textContent = "—";
@@ -1066,7 +1336,8 @@
 
         if (worstTrade && (Number(worstTrade.pnl) || 0) < 0) {
           document.getElementById("kpiWorst").textContent = formatCurrency(worstTrade.pnl);
-          document.getElementById("kpiWorstSub").textContent = `#${worstTrade.tradeNumber || ""} ${worstTrade.symbol || "Trade"}`.trim();
+          const worstDate = worstTrade.exitTime || worstTrade.entryTime || formatShortDate(worstTrade.exitTs);
+          document.getElementById("kpiWorstSub").textContent = `${worstDate} • ${worstTrade.symbol || ""}`;
         } else {
           document.getElementById("kpiWorst").textContent = "$0.00";
           document.getElementById("kpiWorstSub").textContent = "—";
@@ -1087,7 +1358,7 @@
         const granularity = granEl.value;
         const { labels, balances } = buildSeries(trades, granularity);
         const viewLabel = state.selectedAccounts.length ? state.selectedAccounts.join(" + ") : "No Account Selected";
-        document.getElementById("chartTitle").textContent = `Equity Balance Curve (${viewLabel}) — ${granularity.toUpperCase()}`;
+        document.getElementById("chartTitle").textContent = `Trade Dashboard — Balance Curve (${viewLabel}, ${granularity.toUpperCase()})`;
 
         if (chartInstance) {
           chartInstance.destroy();
@@ -1099,7 +1370,7 @@
           data: {
             labels,
             datasets: [{
-              label: "Equity Balance (USD)",
+              label: "Balance (USD)",
               data: balances,
               borderColor: "#38bdf8",
               backgroundColor: "rgba(56, 189, 248, 0.12)",
@@ -1136,7 +1407,7 @@
         const sortedDesc = [...trades].sort((a, b) => (Number(b.exitTs) || 0) - (Number(a.exitTs) || 0)).slice(0, 300);
 
         if (!sortedDesc.length) {
-          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No trades match the current account selection or filter.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No trades match the current filters.</td></tr>`;
           return;
         }
 
@@ -1172,6 +1443,7 @@
       function renderAll() {
         try {
           renderAccountPills();
+          syncDateSlidersForSelectedAccounts();
           const trades = getFilteredTrades();
           const syncTag = hasGhWriteConfig()
             ? `GitHub sync enabled (${ghConfig.owner}/${ghConfig.repo})`
@@ -1208,6 +1480,55 @@
         const metaStartBalInput = document.getElementById("metaStartBalanceInput");
         const metaDerivedInfo = document.getElementById("metaDerivedInfo");
 
+        const dateMinSlider = document.getElementById("dateMinSlider");
+        const dateMaxSlider = document.getElementById("dateMaxSlider");
+
+        function onSliderInput() {
+          let vMin = Number(dateMinSlider.value);
+          let vMax = Number(dateMaxSlider.value);
+          if (vMin > vMax) {
+            if (this === dateMinSlider) {
+              vMax = vMin;
+              dateMaxSlider.value = vMax;
+            } else {
+              vMin = vMax;
+              dateMinSlider.value = vMin;
+            }
+          }
+          sliderBounds.activeMinTs = vMin;
+          sliderBounds.activeMaxTs = vMax;
+
+          const span = sliderBounds.maxTs - sliderBounds.minTs;
+          const leftPct = span > 0 ? ((vMin - sliderBounds.minTs) / span) * 100 : 0;
+          const rightPct = span > 0 ? ((vMax - sliderBounds.minTs) / span) * 100 : 100;
+          const fillEl = document.getElementById("rangeFill");
+          if (fillEl) {
+            fillEl.style.left = `${leftPct}%`;
+            fillEl.style.width = `${Math.max(0, rightPct - leftPct)}%`;
+          }
+          const readoutEl = document.getElementById("dateRangeReadout");
+          if (readoutEl) {
+            const isFull = (vMin <= sliderBounds.minTs && vMax >= sliderBounds.maxTs);
+            readoutEl.textContent = isFull
+              ? `${formatShortDate(sliderBounds.minTs)} – ${formatShortDate(sliderBounds.maxTs)} (All)`
+              : `${formatShortDate(vMin)} – ${formatShortDate(vMax)}`;
+          }
+
+          const trades = getFilteredTrades();
+          renderKpis(trades);
+          renderTable(trades);
+          renderChart(trades);
+        }
+
+        dateMinSlider.addEventListener("input", onSliderInput);
+        dateMaxSlider.addEventListener("input", onSliderInput);
+
+        document.getElementById("resetDateRangeBtn").addEventListener("click", () => {
+          sliderBounds.activeMinTs = null;
+          sliderBounds.activeMaxTs = null;
+          renderAll();
+        });
+
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") closeAllModals();
         });
@@ -1220,7 +1541,7 @@
 
         function syncUploadAccountFields() {
           const chosen = newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT;
-          const meta = state.accountMeta[chosen] || defaultAccountMeta(DEFAULT_START_BALANCE);
+          const meta = state.accountMeta[chosen] || defaultAccountMeta(DEFAULT_INITIAL_BALANCE);
           uploadStartBalInput.value = meta.startBalance;
         }
 
@@ -1269,10 +1590,12 @@
               imported = parsePaperTradeHistoryCsv(text, targetAccount);
             }
 
-            const override = { startBalance: Number.isFinite(startBalance) ? startBalance : DEFAULT_START_BALANCE };
+            const override = { startBalance: Number.isFinite(startBalance) ? startBalance : DEFAULT_INITIAL_BALANCE };
             const { nextState, added, skipped } = mergeIntoState(state, imported, targetAccount, override);
             if (!nextState.selectedAccounts.includes(targetAccount)) nextState.selectedAccounts.push(targetAccount);
             state = nextState;
+            sliderBounds.activeMinTs = null;
+            sliderBounds.activeMaxTs = null;
             saveLocalState();
 
             if (pushCheckbox.checked) {
@@ -1302,7 +1625,7 @@
           const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
           const m = state.accountMeta[acc] || defaultAccountMeta();
           metaStartBalInput.value = m.startBalance;
-          metaDerivedInfo.textContent = `Earliest trade date (derived): ${getEarliestTradeLabelForAccount(acc)}`;
+          metaDerivedInfo.textContent = `First trade date: ${getFirstTradeLabelForAccount(acc)}`;
         }
 
         document.getElementById("openAccountSetupBtn").addEventListener("click", () => {
@@ -1321,13 +1644,15 @@
 
         metaAccountSelect.addEventListener("change", syncAccountMetaForm);
         document.getElementById("resetStartBalanceBtn").addEventListener("click", () => {
-          metaStartBalInput.value = DEFAULT_START_BALANCE;
+          metaStartBalInput.value = DEFAULT_INITIAL_BALANCE;
         });
 
         document.getElementById("clearAccountTradesBtn").addEventListener("click", async () => {
           const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
           if (!confirm(`Delete all stored trades for "${acc}"?`)) return;
           state.trades = state.trades.filter(t => t.account !== acc);
+          sliderBounds.activeMinTs = null;
+          sliderBounds.activeMaxTs = null;
           saveLocalState();
           syncAccountMetaForm();
           renderAll();
@@ -1342,13 +1667,13 @@
         document.getElementById("saveAccountMetaBtn").addEventListener("click", async () => {
           const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
           const sb = parseNumberLoose(metaStartBalInput.value);
-          state.accountMeta[acc] = defaultAccountMeta(Number.isFinite(sb) ? sb : DEFAULT_START_BALANCE);
+          state.accountMeta[acc] = defaultAccountMeta(Number.isFinite(sb) ? sb : DEFAULT_INITIAL_BALANCE);
           saveLocalState();
           closeAllModals();
           renderAll();
-          setStatus(`Updated starting balance for ${acc}.`);
+          setStatus(`Updated balance for ${acc}.`);
           if (hasGhWriteConfig()) {
-            try { await commitDatabaseToGithub(state, `Update starting balance for ${acc}`); } catch {}
+            try { await commitDatabaseToGithub(state, `Update balance for ${acc}`); } catch {}
           }
         });
 
@@ -1357,6 +1682,8 @@
             setStatus("Pulling hosted DB...");
             const remote = await fetchHostedDatabase();
             state = mergeIntoState(remote, state.trades, DEFAULT_ACCOUNT).nextState;
+            sliderBounds.activeMinTs = null;
+            sliderBounds.activeMaxTs = null;
             saveLocalState();
             renderAll();
             setStatus(`Pulled hosted DB (${state.trades.length} trades).`);
@@ -1400,6 +1727,7 @@
 
         document.getElementById("exportJsonBtn").addEventListener("click", () => {
           const payload = JSON.stringify({
+            version: APP_VERSION,
             updatedAt: new Date().toISOString(),
             accounts: state.accounts,
             accountMeta: state.accountMeta,
@@ -1410,10 +1738,10 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `tv-trade-history-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.download = `trade-dashboard-v${APP_VERSION}-backup-${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          setStatus("Exported JSON backup.");
+          setStatus(`Exported v${APP_VERSION} JSON backup.`);
         });
 
         document.getElementById("exportCsvBtn").addEventListener("click", () => {
@@ -1437,7 +1765,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `tv-trade-history-export-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.download = `trade-dashboard-v${APP_VERSION}-export-${new Date().toISOString().slice(0, 10)}.csv`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
           setStatus(`Exported ${trades.length} closed trades to CSV.`);
@@ -1445,12 +1773,16 @@
 
         document.getElementById("selectAllBtn").addEventListener("click", () => {
           state.selectedAccounts = [...state.accounts];
+          sliderBounds.activeMinTs = null;
+          sliderBounds.activeMaxTs = null;
           saveLocalState();
           renderAll();
         });
 
         document.getElementById("onlyFirstBtn").addEventListener("click", () => {
           state.selectedAccounts = [DEFAULT_ACCOUNT];
+          sliderBounds.activeMinTs = null;
+          sliderBounds.activeMaxTs = null;
           saveLocalState();
           renderAll();
         });
