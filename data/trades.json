@@ -1,6 +1,6 @@
 {
-  "version": "0.7",
-  "updatedAt": "2026-12-05T05:46:19.401Z",
+  "version": "0.8",
+  "updatedAt": "2026-12-05T05:57:56.827Z",
   "accounts": [
     "dmc3286",
     "Account 2",
@@ -27,10 +27,10 @@
   },
   "selectedAccounts": [
     "dmc3286",
-    "Account 2",
-    "Account 4",
+    "XAU",
     "Account 3",
-    "XAU"
+    "Account 4",
+    "Account 2"
   ],
   "trades": [
     {
