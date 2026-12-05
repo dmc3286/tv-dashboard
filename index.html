@@ -17,7 +17,7 @@
       --accent-soft: rgba(148, 163, 184, 0.14);
       --pos: #22c55e;
       --neg: #ef4444;
-      --radius: 10px;
+      --radius: 9px;
     }
 
     * { box-sizing: border-box; }
@@ -27,13 +27,13 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .container {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 12px 14px;
+      padding: 9px 12px;
     }
 
     header {
@@ -41,42 +41,42 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
     }
 
     .brand-title-row {
       display: flex;
       align-items: baseline;
-      gap: 7px;
+      gap: 6px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.32rem;
       font-weight: 700;
       letter-spacing: -0.015em;
     }
 
     .version-pill {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 600;
       padding: 1px 5px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.1);
       color: var(--muted);
       border: 1px solid var(--border);
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     button, select, input[type="text"], input[type="number"], input[type="password"], input[type="file"] {
@@ -84,17 +84,9 @@
       color: var(--text);
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
-    }
-
-    .header-actions button,
-    .right-controls button,
-    .chart-granularity-select {
-      padding: 4px 8px;
-      font-size: 0.75rem;
       border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
     }
 
     button {
@@ -116,31 +108,31 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 9px 14px;
-      margin-bottom: 12px;
+      padding: 7px 12px;
+      margin-bottom: 8px;
     }
 
     .accounts-section {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      flex: 1 1 560px;
-      min-width: 280px;
+      gap: 5px;
+      flex: 1 1 540px;
+      min-width: 260px;
     }
 
     .accounts-top-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .accounts-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -149,19 +141,19 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .account-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       cursor: pointer;
       user-select: none;
     }
@@ -172,12 +164,12 @@
       color: #dbe4f0;
     }
 
-    .account-pill input { margin: 0; accent-color: #64748b; transform: scale(0.86); }
+    .account-pill input { margin: 0; accent-color: #64748b; transform: scale(0.84); }
 
     .right-controls {
       display: inline-flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
       align-items: center;
     }
 
@@ -185,11 +177,11 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .date-slider-title {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
@@ -198,16 +190,16 @@
     }
 
     .date-range-readout {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
       white-space: nowrap;
     }
 
     .dual-range-wrap {
       position: relative;
-      height: 16px;
-      flex: 1 1 180px;
-      max-width: 280px;
+      height: 14px;
+      flex: 1 1 160px;
+      max-width: 250px;
       display: flex;
       align-items: center;
     }
@@ -240,14 +232,14 @@
       pointer-events: none;
       -webkit-appearance: none;
       appearance: none;
-      height: 16px;
+      height: 14px;
     }
 
     .dual-range-wrap input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: #94a3b8;
       border: 2px solid var(--bg);
@@ -256,8 +248,8 @@
     }
 
     .dual-range-wrap input[type="range"]::-moz-range-thumb {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: #94a3b8;
       border: 2px solid var(--bg);
@@ -265,37 +257,38 @@
       pointer-events: auto;
     }
 
-    .accounts-balance-box {
+    .accounts-balance-stack {
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 12px;
+      flex-direction: column;
+      gap: 2px;
       padding-left: 12px;
       border-left: 1px solid var(--border);
       white-space: nowrap;
+      min-width: 165px;
     }
 
-    .balance-stat {
+    .balance-stack-row {
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .accounts-balance-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
     }
 
     .accounts-balance-value {
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--text);
     }
 
     .starting-balance-value {
-      font-size: 0.86rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--muted);
     }
@@ -303,8 +296,8 @@
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -314,13 +307,12 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 11px 12px;
+      padding: 8px 10px;
     }
 
-    .kpi-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 1.08rem; font-weight: 700; margin-top: 3px; line-height: 1.25; }
-    .kpi-coin { font-size: 0.84rem; font-weight: 600; color: #cbd5e1; margin-left: 4px; }
-    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .kpi-label { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.0rem; font-weight: 700; margin-top: 2px; line-height: 1.2; }
+    .kpi-sub { font-size: 0.69rem; color: var(--muted); margin-top: 2px; line-height: 1.25; }
 
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
@@ -329,8 +321,8 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 14px 14px;
-      margin-bottom: 12px;
+      padding: 10px 12px 12px;
+      margin-bottom: 8px;
     }
 
     .chart-toolbar-floating {
@@ -338,31 +330,31 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    .chart-wrap { position: relative; height: 310px; width: 100%; }
+    .chart-wrap { position: relative; height: 315px; width: 100%; }
 
     .table-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    .table-toolbar h2 { margin: 0; font-size: 0.92rem; }
+    .table-toolbar h2 { margin: 0; font-size: 0.88rem; }
 
     .table-scroll {
       overflow-x: auto;
       max-height: 440px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 7px;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; white-space: nowrap; }
-    th, td { padding: 8px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; white-space: nowrap; }
+    th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th {
       position: sticky;
       top: 0;
@@ -374,14 +366,14 @@
       user-select: none;
     }
     th:hover { color: var(--text); background: #1e283e; }
-    th .sort-arrow { font-size: 0.68rem; margin-left: 4px; opacity: 0.75; }
+    th .sort-arrow { font-size: 0.66rem; margin-left: 4px; opacity: 0.75; }
     tr:last-child td { border-bottom: none; }
 
     .badge {
       display: inline-block;
       padding: 2px 7px;
       border-radius: 999px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       background: var(--panel-2);
       border: 1px solid var(--border);
       color: #cbd5e1;
@@ -423,7 +415,32 @@
 
     .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .hint { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
-    .status-toast { font-size: 0.74rem; color: var(--muted); }
+    .status-toast { font-size: 0.72rem; color: var(--muted); }
+
+    .upload-summary-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 6px;
+    }
+
+    .upload-summary-status {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--pos);
+      margin-bottom: 10px;
+    }
+
+    .upload-summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .upload-summary-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
@@ -432,7 +449,7 @@
       <div class="brand">
         <div class="brand-title-row">
           <h1 id="dashboardHeading">Trade Dashboard</h1>
-          <span class="version-pill" id="versionBadge">v0.8</span>
+          <span class="version-pill" id="versionBadge">v0.9</span>
         </div>
       </div>
       <div class="header-actions">
@@ -452,6 +469,7 @@
           <div class="account-pills" id="accountPills"></div>
           <div class="right-controls">
             <button id="selectAllBtn" type="button">All</button>
+            <button id="clearAccountsBtn" type="button">Clear</button>
           </div>
         </div>
 
@@ -465,16 +483,16 @@
             <input type="range" id="dateMaxSlider" min="0" max="100" value="100" aria-label="Range To" />
           </div>
           <span class="date-range-readout" id="dateRangeReadout">All available dates</span>
-          <button id="resetDateRangeBtn" type="button" style="padding:2px 7px;font-size:0.7rem;">Reset</button>
+          <button id="resetDateRangeBtn" type="button" style="padding:2px 6px;font-size:0.68rem;">Reset</button>
         </div>
       </div>
 
-      <div class="accounts-balance-box">
-        <div class="balance-stat">
+      <div class="accounts-balance-stack">
+        <div class="balance-stack-row">
           <span class="accounts-balance-label">Starting Balance</span>
           <span class="starting-balance-value" id="kpiStartingBalance">$0.00</span>
         </div>
-        <div class="balance-stat">
+        <div class="balance-stack-row">
           <span class="accounts-balance-label">Active Balance</span>
           <span class="accounts-balance-value" id="kpiBalance">$0.00</span>
         </div>
@@ -499,12 +517,12 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Best Trade</div>
-        <div class="kpi-value" id="kpiBestMain"><span class="pos" id="kpiBest">$0.00</span></div>
+        <div class="kpi-value"><span class="pos" id="kpiBest">$0.00</span></div>
         <div class="kpi-sub" id="kpiBestSub">—</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Worst Trade</div>
-        <div class="kpi-value" id="kpiWorstMain"><span class="neg" id="kpiWorst">$0.00</span></div>
+        <div class="kpi-value"><span class="neg" id="kpiWorst">$0.00</span></div>
         <div class="kpi-sub" id="kpiWorstSub">—</div>
       </div>
       <div class="kpi-card">
@@ -559,33 +577,60 @@
   <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true">
     <div class="modal">
       <h3>Trade Dashboard — Import CSV / JSON</h3>
-      <div class="field">
-        <label for="existingAccountSelect">Choose Existing Account</label>
-        <select id="existingAccountSelect"></select>
+      <div id="uploadFormStep">
+        <div class="field">
+          <label for="existingAccountSelect">Choose Existing Account</label>
+          <select id="existingAccountSelect"></select>
+        </div>
+        <div class="field">
+          <label for="newAccountInput">Or Type New Account Name</label>
+          <input type="text" id="newAccountInput" placeholder="e.g., tv_paper_alt" />
+          <div class="hint">First trade timestamp sets the initial date automatically.</div>
+        </div>
+        <div class="field">
+          <label for="uploadStartBalanceInput">Account Balance (USD)</label>
+          <input type="number" id="uploadStartBalanceInput" step="0.01" placeholder="10000" />
+        </div>
+        <div class="field">
+          <label for="fileInput">Select Trade History CSV or JSON File</label>
+          <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
+            <input type="checkbox" id="pushToGithubCheckbox" />
+            Commit merged database to GitHub (<code>data/trades.json</code>)
+          </label>
+          <div class="hint" id="uploadSyncHint">Saves locally; commits to GitHub when GitHub Sync is configured.</div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelUploadBtn" type="button">Cancel</button>
+          <button id="confirmUploadBtn" type="button">Import &amp; Save</button>
+        </div>
       </div>
-      <div class="field">
-        <label for="newAccountInput">Or Type New Account Name</label>
-        <input type="text" id="newAccountInput" placeholder="e.g., tv_paper_alt" />
-        <div class="hint">First trade timestamp sets the initial date automatically.</div>
-      </div>
-      <div class="field">
-        <label for="uploadStartBalanceInput">Account Balance (USD)</label>
-        <input type="number" id="uploadStartBalanceInput" step="0.01" placeholder="10000" />
-      </div>
-      <div class="field">
-        <label for="fileInput">Select Trade History CSV or JSON File</label>
-        <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json" />
-      </div>
-      <div class="field" style="margin-bottom:0;">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
-          <input type="checkbox" id="pushToGithubCheckbox" />
-          Commit merged database to GitHub (<code>data/trades.json</code>)
-        </label>
-        <div class="hint" id="uploadSyncHint">Saves locally; commits to GitHub when GitHub Sync is configured.</div>
-      </div>
-      <div class="modal-footer">
-        <button id="cancelUploadBtn" type="button">Cancel</button>
-        <button id="confirmUploadBtn" type="button">Import &amp; Save</button>
+
+      <div id="uploadConfirmStep" style="display:none;">
+        <div class="upload-summary-box">
+          <div class="upload-summary-status" id="uploadConfirmTitle">Upload Successful</div>
+          <div class="upload-summary-row">
+            <span style="color:var(--muted);">Account</span>
+            <strong id="uploadConfirmAccount">—</strong>
+          </div>
+          <div class="upload-summary-row">
+            <span style="color:var(--muted);">Trades Added</span>
+            <strong class="pos" id="uploadConfirmAdded">0</strong>
+          </div>
+          <div class="upload-summary-row">
+            <span style="color:var(--muted);">Duplicates Discarded</span>
+            <strong id="uploadConfirmSkipped">0</strong>
+          </div>
+          <div class="upload-summary-row">
+            <span style="color:var(--muted);">Sync Target</span>
+            <span id="uploadConfirmSync">Local Storage</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="doneUploadBtn" type="button">Done</button>
+        </div>
       </div>
     </div>
   </div>
@@ -652,7 +697,7 @@
 
   <script>
     (function () {
-      const APP_VERSION = "0.8";
+      const APP_VERSION = "0.9";
       const STORAGE_KEY = "tv_trade_history_v2";
       const GH_CONFIG_KEY = "tv_github_sync_config_v1";
       const DEFAULT_ACCOUNT = "dmc3286";
@@ -1174,7 +1219,10 @@
 
         const minTs = Math.min(...timestamps);
         const maxTs = Math.max(...timestamps);
-        const boundsChanged = (minTs !== sliderBounds.minTs || maxTs !== sliderBounds.maxTs);
+        const prevMinBounds = sliderBounds.minTs;
+        const prevMaxBounds = sliderBounds.maxTs;
+
+        const boundsChanged = (minTs !== prevMinBounds || maxTs !== prevMaxBounds);
         let activeMinTs = sliderBounds.activeMinTs;
         let activeMaxTs = sliderBounds.activeMaxTs;
 
@@ -1301,7 +1349,6 @@
           return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         };
 
-        // Pre-trade PnL before startTs (for selected accounts) so the curve starts accurately at startTs
         const priorPnl = state.trades
           .filter(t => activeAccounts.includes(t.account))
           .filter(t => {
@@ -1318,7 +1365,6 @@
           pnlByBucket.set(k, (pnlByBucket.get(k) || 0) + (Number(t.pnl) || 0));
         }
 
-        // Generate evenly spaced date/time steps across [startTs, endTs] even when no trades occurred
         const labels = [];
         if (granularity === "monthly") {
           const cur = new Date(new Date(startTs).getFullYear(), new Date(startTs).getMonth(), 1);
@@ -1337,7 +1383,6 @@
             labels.push(bucketKey(new Date(t)));
           }
         } else {
-          // Per Trade: evenly distributed timestamps across the span (cap steps to keep chart crisp)
           const totalPoints = Math.min(240, Math.max(2, trades.length * 2));
           if (endTs <= startTs) {
             labels.push(bucketKey(new Date(startTs)));
@@ -1354,7 +1399,6 @@
           }
         }
 
-        // Also include any exact trade timestamps if a trade fell inside a non-uniform bucket
         for (const k of pnlByBucket.keys()) {
           if (!labels.includes(k)) labels.push(k);
         }
@@ -1487,23 +1531,21 @@
 
         if (bestTrade && (Number(bestTrade.pnl) || 0) > 0) {
           const bestSym = stripBrokerage(bestTrade.symbol);
-          document.getElementById("kpiBestMain").innerHTML =
-            `<span class="pos">${escapeHtml(formatCurrency(bestTrade.pnl))}</span>` +
-            (bestSym ? `<span class="kpi-coin">${escapeHtml(bestSym)}</span>` : "");
-          document.getElementById("kpiBestSub").textContent = formatDateOnlyFromTrade(bestTrade);
+          const bestDate = formatDateOnlyFromTrade(bestTrade);
+          document.getElementById("kpiBest").textContent = formatCurrency(bestTrade.pnl);
+          document.getElementById("kpiBestSub").textContent = bestSym ? `${bestDate} • ${bestSym}` : bestDate;
         } else {
-          document.getElementById("kpiBestMain").innerHTML = `<span class="pos">$0.00</span>`;
+          document.getElementById("kpiBest").textContent = "$0.00";
           document.getElementById("kpiBestSub").textContent = "—";
         }
 
         if (worstTrade && (Number(worstTrade.pnl) || 0) < 0) {
           const worstSym = stripBrokerage(worstTrade.symbol);
-          document.getElementById("kpiWorstMain").innerHTML =
-            `<span class="neg">${escapeHtml(formatCurrency(worstTrade.pnl))}</span>` +
-            (worstSym ? `<span class="kpi-coin">${escapeHtml(worstSym)}</span>` : "");
-          document.getElementById("kpiWorstSub").textContent = formatDateOnlyFromTrade(worstTrade);
+          const worstDate = formatDateOnlyFromTrade(worstTrade);
+          document.getElementById("kpiWorst").textContent = formatCurrency(worstTrade.pnl);
+          document.getElementById("kpiWorstSub").textContent = worstSym ? `${worstDate} • ${worstSym}` : worstDate;
         } else {
-          document.getElementById("kpiWorstMain").innerHTML = `<span class="neg">$0.00</span>`;
+          document.getElementById("kpiWorst").textContent = "$0.00";
           document.getElementById("kpiWorstSub").textContent = "—";
         }
 
@@ -1651,6 +1693,9 @@
         const accountModal = document.getElementById("accountModal");
         const repoModal = document.getElementById("repoModal");
 
+        const uploadFormStep = document.getElementById("uploadFormStep");
+        const uploadConfirmStep = document.getElementById("uploadConfirmStep");
+
         const existingSelect = document.getElementById("existingAccountSelect");
         const newAccountInput = document.getElementById("newAccountInput");
         const uploadStartBalInput = document.getElementById("uploadStartBalanceInput");
@@ -1756,12 +1801,18 @@
           document.getElementById("uploadSyncHint").textContent = hasGhWriteConfig()
             ? `Will merge with ${ghConfig.path || "data/trades.json"} in ${ghConfig.owner}/${ghConfig.repo} and commit.`
             : "Saves locally in this browser; configure GitHub Sync to commit to data/trades.json.";
+          uploadFormStep.style.display = "block";
+          uploadConfirmStep.style.display = "none";
           uploadModal.classList.add("open");
         });
 
         existingSelect.addEventListener("change", syncUploadAccountFields);
         newAccountInput.addEventListener("input", syncUploadAccountFields);
         document.getElementById("cancelUploadBtn").addEventListener("click", closeAllModals);
+        document.getElementById("doneUploadBtn").addEventListener("click", () => {
+          closeAllModals();
+          renderAll();
+        });
 
         confirmUploadBtn.addEventListener("click", async () => {
           const file = fileInput.files && fileInput.files[0];
@@ -1794,20 +1845,29 @@
             sliderBounds.activeMaxTs = null;
             saveLocalState();
 
+            let syncLabel = "Saved locally";
             if (pushCheckbox.checked) {
               if (!hasGhWriteConfig()) {
-                alert("Saved locally. Configure GitHub Owner, Repo, and Token in GitHub Sync to push to data/trades.json.");
-                setStatus(`Saved locally (+${added} added, ${skipped} duplicates skipped).`);
+                syncLabel = "Saved locally (GitHub token/repo not configured)";
+                setStatus(`Saved locally (+${added} added, ${skipped} duplicates discarded).`);
               } else {
                 setStatus("Committing to GitHub...");
-                await commitDatabaseToGithub(state, `Import ${targetAccount} (+${added} trades, ${skipped} dupes skipped)`);
-                setStatus(`Synced to GitHub: +${added} trades, ${skipped} duplicates skipped.`);
+                await commitDatabaseToGithub(state, `Import ${targetAccount} (+${added} trades, ${skipped} dupes discarded)`);
+                syncLabel = `Synced to GitHub (${ghConfig.owner}/${ghConfig.repo})`;
+                setStatus(`Synced to GitHub: +${added} added, ${skipped} duplicates discarded.`);
               }
             } else {
-              setStatus(`Saved locally: +${added} trades, ${skipped} duplicates skipped.`);
+              setStatus(`Saved locally: +${added} added, ${skipped} duplicates discarded.`);
             }
 
-            closeAllModals();
+            document.getElementById("uploadConfirmTitle").textContent = "Upload Successful";
+            document.getElementById("uploadConfirmAccount").textContent = targetAccount;
+            document.getElementById("uploadConfirmAdded").textContent = String(added);
+            document.getElementById("uploadConfirmSkipped").textContent = String(skipped);
+            document.getElementById("uploadConfirmSync").textContent = syncLabel;
+
+            uploadFormStep.style.display = "none";
+            uploadConfirmStep.style.display = "block";
             renderAll();
           } catch (err) {
             alert("Import error: " + err.message);
@@ -1969,6 +2029,14 @@
 
         document.getElementById("selectAllBtn").addEventListener("click", () => {
           state.selectedAccounts = [...state.accounts];
+          sliderBounds.activeMinTs = null;
+          sliderBounds.activeMaxTs = null;
+          saveLocalState();
+          renderAll();
+        });
+
+        document.getElementById("clearAccountsBtn").addEventListener("click", () => {
+          state.selectedAccounts = [];
           sliderBounds.activeMinTs = null;
           sliderBounds.activeMaxTs = null;
           saveLocalState();
