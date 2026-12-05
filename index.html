@@ -186,7 +186,7 @@
     }
 
     @media (min-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(6, 1fr); }
+      .kpi-grid { grid-template-columns: repeat(5, 1fr); }
     }
 
     .kpi-card {
@@ -427,11 +427,6 @@
         <div class="kpi-value neg" id="kpiWorst">$0.00</div>
         <div class="kpi-sub" id="kpiWorstSub">—</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Avg Time in Trade</div>
-        <div class="kpi-value" id="kpiDuration">—</div>
-        <div class="kpi-sub" id="kpiDurationSub">Between closes</div>
-      </div>
     </section>
 
     <section class="chart-card">
@@ -455,7 +450,6 @@
             <tr>
               <th>Time</th>
               <th>Account</th>
-              <th>Time Since Prev</th>
               <th>Balance Before</th>
               <th>Balance After</th>
               <th>Realized PnL</th>
@@ -538,7 +532,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "tv_multi_account_dashboard_v3";
+    const STORAGE_KEY = "tv_multi_account_dashboard_v4";
     const GH_CONFIG_KEY = "tv_github_sync_config_v1";
     const DEFAULT_ACCOUNT = "dmc3286";
 
@@ -559,3 +553,326 @@
       try {
         const raw = localStorage.getItem(GH_CONFIG_KEY);
         if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch {
+        return defaults;
+      }
+    }
+
+    function saveGhConfig(cfg) {
+      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+    }
+
+    let ghConfig = loadGhConfig();
+    let state = loadState();
+    let chartInstance = null;
+
+    function normalizeStateShape(parsed) {
+      const rows = Array.isArray(parsed?.rows)
+        ? parsed.rows.map(r => ({ ...r, account: (r.account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT }))
+        : [];
+      const accounts = Array.isArray(parsed?.accounts) && parsed.accounts.length
+        ? Array.from(new Set([DEFAULT_ACCOUNT, ...parsed.accounts.map(a => String(a).trim()).filter(Boolean)]))
+        : Array.from(new Set([DEFAULT_ACCOUNT, ...rows.map(r => r.account)]));
+      const selectedAccounts = Array.isArray(parsed?.selectedAccounts) && parsed.selectedAccounts.length
+        ? parsed.selectedAccounts.filter(a => accounts.includes(a))
+        : [...accounts];
+
+      return {
+        accounts,
+        selectedAccounts: selectedAccounts.length ? selectedAccounts : [DEFAULT_ACCOUNT],
+        rows: rows.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0))
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeStateShape(JSON.parse(raw));
+      } catch (e) {
+        console.warn("Could not parse local state:", e);
+      }
+      return normalizeStateShape({
+        accounts: [DEFAULT_ACCOUNT],
+        selectedAccounts: [DEFAULT_ACCOUNT],
+        rows: []
+      });
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function buildRowKey(account, row) {
+      const acc = String(account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
+      const timeNorm = String(row.time || "").trim();
+      const beforeNum = Number(row.before);
+      const afterNum = Number(row.after);
+      const pnlNum = Number(row.pnl);
+      const beforeStr = Number.isFinite(beforeNum) ? beforeNum.toFixed(6) : String(row.before ?? "");
+      const afterStr = Number.isFinite(afterNum) ? afterNum.toFixed(6) : String(row.after ?? "");
+      const pnlStr = Number.isFinite(pnlNum) ? pnlNum.toFixed(6) : String(row.pnl ?? "");
+      const actionStr = String(row.action ?? row.comment ?? "").trim();
+      return `${acc}||${timeNorm}||${beforeStr}||${afterStr}||${pnlStr}||${actionStr}`;
+    }
+
+    function parseTimestamp(str) {
+      if (!str) return NaN;
+      const isoCandidate = String(str).trim().replace(" ", "T");
+      const t = Date.parse(isoCandidate);
+      if (!Number.isNaN(t)) return t;
+      const fallback = Date.parse(str);
+      return Number.isNaN(fallback) ? NaN : fallback;
+    }
+
+    function parseCsvText(text, fallbackAccount) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (!lines.length) return [];
+
+      function splitCsvLine(line) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur);
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      const headers = splitCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+      const hasHeader = headers.some(h => h.includes("time") || h.includes("balance") || h.includes("pnl") || h.includes("action"));
+      const startIdx = hasHeader ? 1 : 0;
+
+      const idxTime = hasHeader ? headers.findIndex(h => h.includes("time")) : 0;
+      const idxBefore = hasHeader ? headers.findIndex(h => h.includes("before")) : 1;
+      const idxAfter = hasHeader ? headers.findIndex(h => h.includes("after")) : 2;
+      const idxPnl = hasHeader ? headers.findIndex(h => h.includes("pnl")) : 3;
+      const idxAction = hasHeader ? headers.findIndex(h => h.includes("action") || h.includes("comment")) : 5;
+      const idxAccount = hasHeader ? headers.findIndex(h => h === "account") : -1;
+
+      const parsed = [];
+      for (let i = startIdx; i < lines.length; i++) {
+        const cols = splitCsvLine(lines[i]);
+        const time = cols[idxTime] ?? "";
+        const before = Number(cols[idxBefore]);
+        const after = Number(cols[idxAfter]);
+        const rawPnl = idxPnl >= 0 ? Number(cols[idxPnl]) : NaN;
+        const pnl = Number.isFinite(rawPnl)
+          ? rawPnl
+          : (Number.isFinite(before) && Number.isFinite(after) ? after - before : 0);
+        const action = idxAction >= 0 ? (cols[idxAction] ?? "") : "";
+        const account = idxAccount >= 0 && cols[idxAccount]?.trim()
+          ? cols[idxAccount].trim()
+          : fallbackAccount;
+
+        const ts = parseTimestamp(time);
+        if (!time && Number.isNaN(ts)) continue;
+
+        parsed.push({
+          account,
+          time,
+          ts: Number.isNaN(ts) ? 0 : ts,
+          before: Number.isFinite(before) ? before : 0,
+          after: Number.isFinite(after) ? after : 0,
+          pnl,
+          action
+        });
+      }
+      return parsed;
+    }
+
+    function mergeIntoState(targetState, incomingRows, defaultAccount) {
+      const next = normalizeStateShape(targetState);
+      const existingKeys = new Set(next.rows.map(r => buildRowKey(r.account, r)));
+      let added = 0;
+      let skipped = 0;
+
+      for (const item of incomingRows) {
+        const acc = String(item.account || defaultAccount || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
+        if (!next.accounts.includes(acc)) next.accounts.push(acc);
+        const timeStr = String(item.time || "").trim();
+        const ts = Number.isFinite(Number(item.ts)) && Number(item.ts) > 0
+          ? Number(item.ts)
+          : parseTimestamp(timeStr) || 0;
+        const before = Number(item.before) || 0;
+        const after = Number(item.after) || 0;
+        const pnl = Number.isFinite(Number(item.pnl)) ? Number(item.pnl) : (after - before);
+        const action = String(item.action ?? item.comment ?? "");
+
+        const rowObj = { account: acc, time: timeStr, ts, before, after, pnl, action };
+        const key = buildRowKey(acc, rowObj);
+
+        if (existingKeys.has(key)) {
+          skipped++;
+        } else {
+          existingKeys.add(key);
+          next.rows.push(rowObj);
+          added++;
+        }
+      }
+
+      next.rows.sort((a, b) => a.ts - b.ts);
+      return { nextState: next, added, skipped };
+    }
+
+    function hasGhRepoConfig() {
+      return Boolean(ghConfig.owner?.trim() && ghConfig.repo?.trim());
+    }
+
+    function hasGhWriteConfig() {
+      return Boolean(hasGhRepoConfig() && ghConfig.token?.trim());
+    }
+
+    function getHostedDbUrl() {
+      const path = (ghConfig.path || "data/trades.json").replace(/^\/+/, "");
+      if (hasGhRepoConfig()) {
+        const branch = ghConfig.branch || "main";
+        return `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner.trim())}/${encodeURIComponent(ghConfig.repo.trim())}/${encodeURIComponent(branch)}/${path}?t=${Date.now()}`;
+      }
+      return `${path}?t=${Date.now()}`;
+    }
+
+    async function fetchHostedDatabase() {
+      const res = await fetch(getHostedDbUrl(), { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} fetching hosted database`);
+      return normalizeStateShape(await res.json());
+    }
+
+    async function getFileShaFromApi(owner, repo, path, branch, token) {
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}?ref=${encodeURIComponent(branch)}`;
+      const res = await fetch(url, {
+        headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`GitHub GET error (${res.status}): ${(await res.text()).slice(0, 180)}`);
+      return (await res.json()).sha || null;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function commitDatabaseToGithub(nextState, commitMessage) {
+      const owner = ghConfig.owner.trim();
+      const repo = ghConfig.repo.trim();
+      const branch = (ghConfig.branch || "main").trim();
+      const path = (ghConfig.path || "data/trades.json").replace(/^\/+/, "");
+      const token = ghConfig.token.trim();
+
+      const contentPayload = JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        accounts: nextState.accounts,
+        selectedAccounts: nextState.selectedAccounts,
+        rows: nextState.rows
+      }, null, 2);
+
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}`;
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const sha = await getFileShaFromApi(owner, repo, path, branch, token);
+        const body = { message: commitMessage, content: utf8ToBase64(contentPayload), branch };
+        if (sha) body.sha = sha;
+
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (res.ok) return;
+        if (res.status === 409 && attempt === 0) continue;
+        throw new Error(`GitHub PUT error (${res.status}): ${(await res.text()).slice(0, 180)}`);
+      }
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function extractSymbolLabel(action) {
+      const match = String(action || "").match(/(?:symbol\s+)([A-Z0-9:._-]+)/i);
+      return match ? match[1] : (String(action || "").slice(0, 28) || "Trade");
+    }
+
+    function getFilteredRows() {
+      const activeSet = new Set(state.selectedAccounts);
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      return state.rows
+        .filter(r => activeSet.has(r.account))
+        .filter(r => !q || `${r.account} ${r.action} ${r.time}`.toLowerCase().includes(q))
+        .sort((a, b) => a.ts - b.ts);
+    }
+
+    function buildSeries(rows, granularity) {
+      const activeAccounts = state.selectedAccounts;
+      if (!activeAccounts.length) return { labels: [], balances: [] };
+
+      const keyForTs = (ts) => {
+        const d = new Date(ts);
+        if (Number.isNaN(d.getTime())) return "Unknown";
+        const pad = n => String(n).padStart(2, "0");
+        if (granularity === "monthly") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+        if (granularity === "daily") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      };
+
+      const bucketOrder = [];
+      const bucketSet = new Set();
+      for (const r of rows) {
+        const k = keyForTs(r.ts);
+        if (!bucketSet.has(k)) {
+          bucketSet.add(k);
+          bucketOrder.push(k);
+        }
+      }
+
+      const lastBalanceByAcc = new Map();
+      const accBucketLastBal = new Map();
+      for (const acc of activeAccounts) accBucketLastBal.set(acc, new Map());
+
+      for (const r of rows) {
+        const k = keyForTs(r.ts);
+        accBucketLastBal.get(r.account).set(k, Number(r.after) || 0);
+      }
+
+      const balances = bucketOrder.map(k => {
+        let sum = 0;
+        for (const acc of activeAccounts) {
+          const mapForAcc = accBucketLastBal.get(acc);
+          if (mapForAcc.has(k)) lastBalanceByAcc.set(acc, mapForAcc.get(k));
+          if (lastBalanceByAcc.has(acc)) sum += lastBalanceByAcc.get(acc);
+        }
+        return Number(sum.toFixed(2));
+      });
+
+      return { labels: bucketOrder, balances };
+    }
+
+    function renderAccountPills()
