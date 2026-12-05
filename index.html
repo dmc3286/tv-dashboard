@@ -28,7 +28,6 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      -webkit-tap-highlight-color: transparent;
     }
 
     .container {
@@ -50,31 +49,16 @@
       margin-bottom: 16px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
 
     .header-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      width: 100%;
     }
 
-    @media (min-width: 768px) {
-      .header-actions { width: auto; }
-    }
-
-    button, select, input[type="text"], input[type="number"], input[type="password"] {
+    button, select, input[type="text"], input[type="number"], input[type="password"], input[type="file"] {
       font: inherit;
       color: var(--text);
       background: var(--panel-2);
@@ -87,41 +71,18 @@
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s ease, border-color 0.15s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
 
-    button:hover:not(:disabled) {
-      background: #202b42;
-      border-color: #3a4a6b;
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: #06101a;
-      border-color: var(--accent);
-    }
-
-    button.primary:hover:not(:disabled) {
-      background: #56c8fa;
-    }
-
-    button.danger {
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-
-    button.danger:hover:not(:disabled) {
-      background: rgba(239, 68, 68, 0.15);
-    }
+    button:hover:not(:disabled) { background: #202b42; border-color: #3a4a6b; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: #06101a; border-color: var(--accent); }
+    button.primary:hover:not(:disabled) { background: #56c8fa; }
+    button.danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    button.danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.15); }
 
     .controls-bar {
       display: flex;
@@ -136,12 +97,7 @@
       margin-bottom: 16px;
     }
 
-    .account-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .account-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .account-pill {
       display: inline-flex;
@@ -162,17 +118,8 @@
       color: #bae6fd;
     }
 
-    .account-pill input {
-      margin: 0;
-      accent-color: var(--accent);
-    }
-
-    .right-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .account-pill input { margin: 0; accent-color: var(--accent); }
+    .right-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .kpi-grid {
       display: grid;
@@ -181,13 +128,8 @@
       margin-bottom: 16px;
     }
 
-    @media (min-width: 640px) {
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    @media (min-width: 1080px) {
-      .kpi-grid { grid-template-columns: repeat(6, 1fr); }
-    }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1080px) { .kpi-grid { grid-template-columns: repeat(6, 1fr); } }
 
     .kpi-card {
       background: var(--panel);
@@ -196,27 +138,9 @@
       padding: 14px;
     }
 
-    .kpi-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .kpi-value {
-      font-size: 1.18rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .kpi-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 4px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.18rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
@@ -238,20 +162,8 @@
       margin-bottom: 12px;
     }
 
-    .chart-header h2, .table-toolbar h2 {
-      margin: 0;
-      font-size: 1rem;
-    }
-
-    .chart-wrap {
-      position: relative;
-      height: 300px;
-      width: 100%;
-    }
-
-    @media (min-width: 768px) {
-      .chart-wrap { height: 350px; }
-    }
+    .chart-header h2, .table-toolbar h2 { margin: 0; font-size: 1rem; }
+    .chart-wrap { position: relative; height: 320px; width: 100%; }
 
     .table-scroll {
       overflow-x: auto;
@@ -260,28 +172,9 @@
       border-radius: 8px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-      white-space: nowrap;
-    }
-
-    th, td {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-
-    th {
-      position: sticky;
-      top: 0;
-      background: var(--panel-2);
-      color: var(--muted);
-      font-weight: 600;
-      z-index: 1;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; white-space: nowrap; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-weight: 600; z-index: 1; }
     tr:last-child td { border-bottom: none; }
 
     .badge {
@@ -294,17 +187,8 @@
       color: #cbd5e1;
     }
 
-    .side-long {
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.35);
-      background: rgba(34, 197, 94, 0.12);
-    }
-
-    .side-short {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.12);
-    }
+    .side-long { color: #86efac; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.12); }
+    .side-short { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); }
 
     .modal-backdrop {
       position: fixed;
@@ -315,7 +199,6 @@
       justify-content: center;
       padding: 16px;
       z-index: 50;
-      overflow-y: auto;
     }
 
     .modal-backdrop.open { display: flex; }
@@ -331,52 +214,16 @@
     }
 
     .modal h3 { margin: 0 0 12px; font-size: 1.05rem; }
-
     .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+    .field input[type="text"], .field input[type="number"], .field input[type="password"], .field select, .field input[type="file"] { width: 100%; }
 
-    .field label {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
-    .field input[type="text"],
-    .field input[type="number"],
-    .field input[type="password"],
-    .field select,
-    .field input[type="file"] {
-      width: 100%;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 520px) {
-      .grid-2 { grid-template-columns: 1fr 1fr; }
-    }
-
-    .modal-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .status-toast {
-      font-size: 0.82rem;
-      color: var(--accent);
-    }
+    .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .status-toast { font-size: 0.82rem; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -485,10 +332,10 @@
     </section>
   </div>
 
-  <!-- Upload & Sync Modal -->
-  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+  <!-- Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3 id="uploadModalTitle">Import Trade History CSV / JSON</h3>
+      <h3>Import Trade History CSV / JSON</h3>
       <div class="field">
         <label for="existingAccountSelect">Choose Existing Account</label>
         <select id="existingAccountSelect"></select>
@@ -496,7 +343,7 @@
       <div class="field">
         <label for="newAccountInput">Or Type New Account Name</label>
         <input type="text" id="newAccountInput" placeholder="e.g., tv_paper_alt" />
-        <div class="hint">If you type a new name, it overrides the dropdown above. Start date is derived from the earliest trade.</div>
+        <div class="hint">Start date is derived automatically from the earliest trade.</div>
       </div>
       <div class="field">
         <label for="uploadStartBalanceInput">Account Starting Balance (USD)</label>
@@ -505,14 +352,13 @@
       <div class="field">
         <label for="fileInput">Select Trade History CSV or JSON File</label>
         <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json" />
-        <div class="hint">Pairs Exit &amp; Entry rows by Trade number, computes duration, and skips duplicates per account.</div>
       </div>
       <div class="field" style="margin-bottom:0;">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
-          <input type="checkbox" id="pushToGithubCheckbox" checked />
+          <input type="checkbox" id="pushToGithubCheckbox" />
           Commit merged database to GitHub (<code>data/trades.json</code>)
         </label>
-        <div class="hint" id="uploadSyncHint">Requires GitHub Sync settings; if unchecked or unconfigured, saves locally in this browser.</div>
+        <div class="hint" id="uploadSyncHint">Saves locally; commits to GitHub when GitHub Sync is configured.</div>
       </div>
       <div class="modal-footer">
         <button id="cancelUploadBtn" type="button">Cancel</button>
@@ -522,9 +368,9 @@
   </div>
 
   <!-- Account Starting Balance Modal -->
-  <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+  <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3 id="accountModalTitle">Adjust or Reset Account Starting Balance</h3>
+      <h3>Adjust or Reset Account Starting Balance</h3>
       <div class="field">
         <label for="metaAccountSelect">Account</label>
         <select id="metaAccountSelect"></select>
@@ -545,13 +391,13 @@
     </div>
   </div>
 
-  <!-- GitHub Repo Config Modal -->
-  <div class="modal-backdrop" id="repoModal" role="dialog" aria-modal="true" aria-labelledby="repoModalTitle">
+  <!-- GitHub Sync Modal -->
+  <div class="modal-backdrop" id="repoModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3 id="repoModalTitle">GitHub Hosted Database Settings</h3>
+      <h3>GitHub Hosted Database Settings</h3>
       <div class="grid-2">
         <div class="field">
-          <label for="ghOwnerInput">GitHub Owner (Username or Org)</label>
+          <label for="ghOwnerInput">GitHub Owner</label>
           <input type="text" id="ghOwnerInput" placeholder="e.g., dmc3286" />
         </div>
         <div class="field">
@@ -570,9 +416,8 @@
         </div>
       </div>
       <div class="field">
-        <label for="ghTokenInput">Fine-Grained Personal Access Token (Contents: Read &amp; Write)</label>
+        <label for="ghTokenInput">GitHub Personal Access Token (Contents: Read &amp; Write)</label>
         <input type="password" id="ghTokenInput" placeholder="github_pat_..." autocomplete="off" />
-        <div class="hint">Stored only in this browser's local storage so uploads can commit to <code>data/trades.json</code>.</div>
       </div>
       <div class="modal-footer">
         <button class="danger" id="clearTokenBtn" type="button">Clear Token</button>
@@ -583,1043 +428,73 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "tv_trade_history_v2";
-    const GH_CONFIG_KEY = "tv_github_sync_config_v1";
-    const DEFAULT_ACCOUNT = "dmc3286";
-    const DEFAULT_START_BALANCE = 10000;
+    (function () {
+      const STORAGE_KEY = "tv_trade_history_v2";
+      const GH_CONFIG_KEY = "tv_github_sync_config_v1";
+      const DEFAULT_ACCOUNT = "dmc3286";
+      const DEFAULT_START_BALANCE = 10000;
 
-    function inferDefaultGhConfig() {
-      const hostParts = window.location.hostname.split(".");
-      const pathParts = window.location.pathname.split("/").filter(Boolean);
-      let owner = "";
-      let repo = "";
-      if (hostParts.length >= 3 && hostParts[1] === "github" && hostParts[2] === "io") {
-        owner = hostParts[0] || "";
-        repo = pathParts[0] || "";
-      }
-      return { owner, repo, branch: "main", path: "data/trades.json", token: "" };
-    }
-
-    function loadGhConfig() {
-      const defaults = inferDefaultGhConfig();
-      try {
-        const raw = localStorage.getItem(GH_CONFIG_KEY);
-        if (!raw) return defaults;
-        return { ...defaults, ...JSON.parse(raw) };
-      } catch {
-        return defaults;
-      }
-    }
-
-    function saveGhConfig(cfg) {
-      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
-    }
-
-    let ghConfig = loadGhConfig();
-    let state = loadState();
-    let chartInstance = null;
-
-    function defaultAccountMeta(startBalance = DEFAULT_START_BALANCE) {
-      return {
-        startBalance: Number.isFinite(Number(startBalance)) ? Number(startBalance) : DEFAULT_START_BALANCE
-      };
-    }
-
-    function normalizeStateShape(parsed) {
-      const trades = Array.isArray(parsed?.trades)
-        ? parsed.trades.map(t => ({
-            ...t,
-            account: String(t.account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT
-          }))
-        : [];
-
-      const rawMeta = parsed?.accountMeta && typeof parsed.accountMeta === "object" ? parsed.accountMeta : {};
-      const accountsSet = new Set([
-        DEFAULT_ACCOUNT,
-        ...(Array.isArray(parsed?.accounts) ? parsed.accounts.map(a => String(a).trim()).filter(Boolean) : []),
-        ...Object.keys(rawMeta).map(k => String(k).trim()).filter(Boolean),
-        ...trades.map(t => t.account)
-      ]);
-      const accounts = Array.from(accountsSet);
-
-      const accountMeta = {};
-      for (const acc of accounts) {
-        const m = rawMeta[acc] || {};
-        accountMeta[acc] = defaultAccountMeta(
-          m.startBalance !== undefined ? m.startBalance : DEFAULT_START_BALANCE
-        );
+      function setStatus(msg) {
+        const el = document.getElementById("statusMessage");
+        if (el) el.textContent = msg;
       }
 
-      const selectedAccounts = Array.isArray(parsed?.selectedAccounts) && parsed.selectedAccounts.length
-        ? parsed.selectedAccounts.filter(a => accounts.includes(a))
-        : [...accounts];
-
-      return {
-        accounts,
-        accountMeta,
-        selectedAccounts: selectedAccounts.length ? selectedAccounts : [DEFAULT_ACCOUNT],
-        trades: trades.sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0))
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return normalizeStateShape(JSON.parse(raw));
-      } catch (e) {
-        console.warn("Could not parse local state:", e);
+      function safeParseJson(raw, fallback) {
+        try { return JSON.parse(raw); } catch { return fallback; }
       }
-      return normalizeStateShape({
-        accounts: [DEFAULT_ACCOUNT],
-        accountMeta: { [DEFAULT_ACCOUNT]: defaultAccountMeta(DEFAULT_START_BALANCE) },
-        selectedAccounts: [DEFAULT_ACCOUNT],
-        trades: []
-      });
-    }
 
-    function saveLocalState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function parseTimestamp(str) {
-      if (!str) return NaN;
-      const cleaned = String(str).replace(/\s*(UTC|EST|EDT|PST|PDT)\s*$/i, "").trim();
-      const isoCandidate = cleaned.replace(" ", "T");
-      const t = Date.parse(isoCandidate);
-      if (!Number.isNaN(t)) return t;
-      const fallback = Date.parse(cleaned);
-      return Number.isNaN(fallback) ? NaN : fallback;
-    }
-
-    function parseNumberLoose(val) {
-      if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
-      if (!val) return NaN;
-      const cleaned = String(val)
-        .replace(/USD|USDT|USDC|%/gi, "")
-        .replace(/[$,\s+]/g, "")
-        .trim();
-      if (!cleaned) return NaN;
-      const n = Number(cleaned);
-      return Number.isFinite(n) ? n : NaN;
-    }
-
-    function buildTradeKey(account, trade) {
-      const acc = String(account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
-      const sym = String(trade.symbol || "").trim().toUpperCase();
-      const tradeNum = String(trade.tradeNumber ?? "").trim();
-      const exitOrderId = String(trade.exitOrderId || "").trim();
-      const entryOrderId = String(trade.entryOrderId || "").trim();
-      const pnl = Number(trade.pnl);
-      const pnlStr = Number.isFinite(pnl) ? pnl.toFixed(6) : "0.000000";
-
-      if (exitOrderId || entryOrderId) {
-        return `${acc}||${sym}||${tradeNum}||${entryOrderId}||${exitOrderId}||${pnlStr}`;
-      }
-      return `${acc}||${sym}||${tradeNum}||${trade.entryTime || ""}||${trade.exitTime || ""}||${pnlStr}`;
-    }
-
-    function parsePaperTradeHistoryCsv(text, fallbackAccount) {
-      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-      if (!lines.length) return [];
-
-      function splitCsvLine(line) {
-        const out = [];
-        let cur = "";
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-              cur += '"';
-              i++;
-            } else {
-              inQuotes = !inQuotes;
-            }
-          } else if (ch === "," && !inQuotes) {
-            out.push(cur);
-            cur = "";
-          } else {
-            cur += ch;
-          }
+      function inferDefaultGhConfig() {
+        const hostParts = (window.location.hostname || "").split(".");
+        const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
+        let owner = "";
+        let repo = "";
+        if (hostParts.length >= 3 && hostParts[1] === "github" && hostParts[2] === "io") {
+          owner = hostParts[0] || "";
+          repo = pathParts[0] || "";
         }
-        out.push(cur);
-        return out;
+        return { owner, repo, branch: "main", path: "data/trades.json", token: "" };
       }
 
-      const headers = splitCsvLine(lines[0]).map(h => h.trim().toLowerCase());
-      const hasHeader = headers.some(h => h.includes("symbol") || h.includes("trade number") || h.includes("pnl"));
-      const startIdx = hasHeader ? 1 : 0;
-
-      const findCol = (pred, fallbackIdx) => {
-        if (!hasHeader) return fallbackIdx;
-        const idx = headers.findIndex(pred);
-        return idx >= 0 ? idx : fallbackIdx;
-      };
-
-      const idxSymbol = findCol(h => h === "symbol" || h.includes("symbol"), 0);
-      const idxTradeNum = findCol(h => h.includes("trade number") || h === "trade_number", 1);
-      const idxType = findCol(h => h === "type", 2);
-      const idxTime = findCol(h => h.includes("date and time") || h.includes("time"), 3);
-      const idxOrderId = findCol(h => h.includes("order id"), 4);
-      const idxPrice = findCol(h => h === "price", 6);
-      const idxSizeQty = findCol(h => h.includes("size (qty)") || h === "size", 7);
-      const idxSizeVal = findCol(h => h.includes("size (value)"), 8);
-      const idxPnl = findCol(h => h.includes("net pnl"), 9);
-      const idxReturnPct = findCol(h => h.includes("return %"), 10);
-      const idxAccount = hasHeader ? headers.findIndex(h => h === "account") : -1;
-
-      const grouped = new Map();
-
-      for (let i = startIdx; i < lines.length; i++) {
-        const cols = splitCsvLine(lines[i]);
-        const symbol = (cols[idxSymbol] ?? "").trim();
-        const tradeNum = (cols[idxTradeNum] ?? "").trim();
-        const type = (cols[idxType] ?? "").trim();
-        const timeStr = (cols[idxTime] ?? "").trim();
-        const orderId = (cols[idxOrderId] ?? "").trim();
-        const price = parseNumberLoose(cols[idxPrice]);
-        const sizeQty = parseNumberLoose(cols[idxSizeQty]);
-        const sizeVal = parseNumberLoose(cols[idxSizeVal]);
-        const pnl = parseNumberLoose(cols[idxPnl]);
-        const returnPct = parseNumberLoose(cols[idxReturnPct]);
-        const account = idxAccount >= 0 && cols[idxAccount]?.trim() ? cols[idxAccount].trim() : fallbackAccount;
-
-        if (!symbol && !timeStr) continue;
-
-        const ts = parseTimestamp(timeStr);
-        const typeLower = type.toLowerCase();
-        const isExit = typeLower.startsWith("exit");
-        const isEntry = typeLower.startsWith("entry");
-        const side = typeLower.includes("long") ? "long" : (typeLower.includes("short") ? "short" : "");
-
-        const groupKey = `${account}||${symbol.toUpperCase()}||${tradeNum || `row_${i}`}`;
-        if (!grouped.has(groupKey)) {
-          grouped.set(groupKey, {
-            account,
-            symbol,
-            tradeNumber: tradeNum || String(i),
-            side,
-            entryTime: "",
-            exitTime: "",
-            entryTs: 0,
-            exitTs: 0,
-            entryPrice: null,
-            exitPrice: null,
-            sizeQty: Number.isFinite(sizeQty) ? sizeQty : null,
-            sizeValue: Number.isFinite(sizeVal) ? sizeVal : null,
-            pnl: Number.isFinite(pnl) ? pnl : 0,
-            returnPct: Number.isFinite(returnPct) ? returnPct : null,
-            entryOrderId: "",
-            exitOrderId: ""
-          });
-        }
-
-        const g = grouped.get(groupKey);
-        if (side) g.side = side;
-        if (Number.isFinite(pnl)) g.pnl = pnl;
-        if (Number.isFinite(returnPct)) g.returnPct = returnPct;
-        if (Number.isFinite(sizeQty)) g.sizeQty = sizeQty;
-        if (Number.isFinite(sizeVal)) g.sizeValue = sizeVal;
-
-        if (isExit) {
-          g.exitTime = timeStr;
-          g.exitTs = Number.isNaN(ts) ? 0 : ts;
-          g.exitPrice = Number.isFinite(price) ? price : null;
-          g.exitOrderId = orderId;
-        } else if (isEntry) {
-          g.entryTime = timeStr;
-          g.entryTs = Number.isNaN(ts) ? 0 : ts;
-          g.entryPrice = Number.isFinite(price) ? price : null;
-          g.entryOrderId = orderId;
-        } else if (!g.exitTime) {
-          g.exitTime = timeStr;
-          g.exitTs = Number.isNaN(ts) ? 0 : ts;
-          g.exitPrice = Number.isFinite(price) ? price : null;
-        }
-      }
-
-      const outTrades = [];
-      for (const g of grouped.values()) {
-        const hasEntryAndExit = g.entryTs > 0 && g.exitTs > 0 && g.exitTs >= g.entryTs;
-        outTrades.push({
-          ...g,
-          exitTime: g.exitTime || g.entryTime,
-          exitTs: g.exitTs || g.entryTs,
-          durationMs: hasEntryAndExit ? (g.exitTs - g.entryTs) : null
-        });
-      }
-
-      return outTrades;
-    }
-
-    function mergeIntoState(targetState, incomingTrades, defaultAccount, accountOverride = null) {
-      const next = normalizeStateShape(targetState);
-      const existingKeys = new Set(next.trades.map(t => buildTradeKey(t.account, t)));
-      let added = 0;
-      let skipped = 0;
-
-      const targetAccDefault = String(defaultAccount || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
-      if (!next.accounts.includes(targetAccDefault)) {
-        next.accounts.push(targetAccDefault);
-      }
-      if (!next.accountMeta[targetAccDefault]) {
-        next.accountMeta[targetAccDefault] = defaultAccountMeta(DEFAULT_START_BALANCE);
-      }
-      if (accountOverride) {
-        next.accountMeta[targetAccDefault] = defaultAccountMeta(
-          accountOverride.startBalance ?? next.accountMeta[targetAccDefault].startBalance
-        );
-      }
-
-      for (const item of incomingTrades) {
-        const acc = String(item.account || targetAccDefault).trim() || targetAccDefault;
-        if (!next.accounts.includes(acc)) {
-          next.accounts.push(acc);
-        }
-        if (!next.accountMeta[acc]) {
-          next.accountMeta[acc] = defaultAccountMeta(
-            accountOverride?.startBalance ?? DEFAULT_START_BALANCE
-          );
-        }
-
-        const entryTime = String(item.entryTime || "").trim();
-        const exitTime = String(item.exitTime || "").trim();
-        const entryTs = Number.isFinite(Number(item.entryTs)) && Number(item.entryTs) > 0
-          ? Number(item.entryTs)
-          : (parseTimestamp(entryTime) || 0);
-        const exitTs = Number.isFinite(Number(item.exitTs)) && Number(item.exitTs) > 0
-          ? Number(item.exitTs)
-          : (parseTimestamp(exitTime) || entryTs || 0);
-
-        const durationMs = (typeof item.durationMs === "number" && Number.isFinite(item.durationMs) && item.durationMs >= 0)
-          ? item.durationMs
-          : ((entryTs > 0 && exitTs >= entryTs) ? (exitTs - entryTs) : null);
-
-        const pnlNum = parseNumberLoose(item.pnl);
-        const pnl = Number.isFinite(pnlNum) ? pnlNum : 0;
-        const retNum = parseNumberLoose(item.returnPct);
-
-        const tradeObj = {
-          account: acc,
-          symbol: String(item.symbol || "").trim(),
-          tradeNumber: String(item.tradeNumber ?? "").trim(),
-          side: String(item.side || "").trim(),
-          entryTime,
-          exitTime,
-          entryTs,
-          exitTs,
-          durationMs,
-          entryPrice: item.entryPrice !== null && item.entryPrice !== undefined ? parseNumberLoose(item.entryPrice) : null,
-          exitPrice: item.exitPrice !== null && item.exitPrice !== undefined ? parseNumberLoose(item.exitPrice) : null,
-          sizeQty: item.sizeQty !== null && item.sizeQty !== undefined ? parseNumberLoose(item.sizeQty) : null,
-          sizeValue: item.sizeValue !== null && item.sizeValue !== undefined ? parseNumberLoose(item.sizeValue) : null,
-          pnl,
-          returnPct: Number.isFinite(retNum) ? retNum : null,
-          entryOrderId: String(item.entryOrderId || "").trim(),
-          exitOrderId: String(item.exitOrderId || "").trim()
-        };
-
-        const key = buildTradeKey(acc, tradeObj);
-        if (existingKeys.has(key)) {
-          skipped++;
-        } else {
-          existingKeys.add(key);
-          next.trades.push(tradeObj);
-          added++;
-        }
-      }
-
-      next.trades.sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0));
-      return { nextState: next, added, skipped };
-    }
-
-    function hasGhRepoConfig() {
-      return Boolean(ghConfig.owner?.trim() && ghConfig.repo?.trim());
-    }
-
-    function hasGhWriteConfig() {
-      return Boolean(hasGhRepoConfig() && ghConfig.token?.trim());
-    }
-
-    function getHostedDbUrl() {
-      const path = (ghConfig.path || "data/trades.json").replace(/^\/+/, "");
-      if (hasGhRepoConfig()) {
-        const branch = ghConfig.branch || "main";
-        return `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner.trim())}/${encodeURIComponent(ghConfig.repo.trim())}/${encodeURIComponent(branch)}/${path}?t=${Date.now()}`;
-      }
-      return `${path}?t=${Date.now()}`;
-    }
-
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function fetchHostedDatabase() {
-      const res = await fetchWithTimeout(getHostedDbUrl(), { cache: "no-store" }, 5000);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return normalizeStateShape(await res.json());
-    }
-
-    async function getFileShaFromApi(owner, repo, path, branch, token) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}?ref=${encodeURIComponent(branch)}`;
-      const res = await fetchWithTimeout(url, {
-        headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
-      }, 8000);
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`GitHub GET error (${res.status}): ${(await res.text()).slice(0, 180)}`);
-      return (await res.json()).sha || null;
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    async function commitDatabaseToGithub(nextState, commitMessage) {
-      const owner = ghConfig.owner.trim();
-      const repo = ghConfig.repo.trim();
-      const branch = (ghConfig.branch || "main").trim();
-      const path = (ghConfig.path || "data/trades.json").replace(/^\/+/, "");
-      const token = ghConfig.token.trim();
-
-      const contentPayload = JSON.stringify({
-        updatedAt: new Date().toISOString(),
-        accounts: nextState.accounts,
-        accountMeta: nextState.accountMeta,
-        selectedAccounts: nextState.selectedAccounts,
-        trades: nextState.trades
-      }, null, 2);
-
-      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}`;
-
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const sha = await getFileShaFromApi(owner, repo, path, branch, token);
-        const body = { message: commitMessage, content: utf8ToBase64(contentPayload), branch };
-        if (sha) body.sha = sha;
-
-        const res = await fetchWithTimeout(url, {
-          method: "PUT",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        }, 8000);
-
-        if (res.ok) return;
-        if (res.status === 409 && attempt === 0) continue;
-        throw new Error(`GitHub PUT error (${res.status}): ${(await res.text()).slice(0, 180)}`);
-      }
-    }
-
-    function formatCurrency(val) {
-      const num = Number(val) || 0;
-      return num.toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function formatDurationMs(ms) {
-      if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "—";
-      if (ms === 0) return "0m";
-      const totalSec = Math.floor(ms / 1000);
-      if (totalSec < 60) return `${totalSec}s`;
-      const totalMin = Math.floor(totalSec / 60);
-      const days = Math.floor(totalMin / 1440);
-      const hours = Math.floor((totalMin % 1440) / 60);
-      const mins = totalMin % 60;
-      if (days > 0) return `${days}d ${hours}h`;
-      if (hours > 0) return `${hours}h ${mins}m`;
-      return `${mins}m`;
-    }
-
-    function getEarliestTradeLabelForAccount(acc) {
-      const accTrades = state.trades.filter(t => t.account === acc);
-      if (!accTrades.length) return "No trades yet";
-      let earliestTs = Infinity;
-      let earliestLabel = "";
-      for (const t of accTrades) {
-        const ts = (Number(t.entryTs) > 0 && Number(t.exitTs) > 0)
-          ? Math.min(Number(t.entryTs), Number(t.exitTs))
-          : (Number(t.entryTs) || Number(t.exitTs) || 0);
-        if (ts > 0 && ts < earliestTs) {
-          earliestTs = ts;
-          earliestLabel = t.entryTime || t.exitTime || "";
-        }
-      }
-      if (!Number.isFinite(earliestTs)) return "No trades yet";
-      return earliestLabel || new Date(earliestTs).toISOString().slice(0, 16).replace("T", " ");
-    }
-
-    function getFilteredTrades() {
-      const activeSet = new Set(state.selectedAccounts);
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      return state.trades
-        .filter(t => activeSet.has(t.account))
-        .filter(t => {
-          if (!q) return true;
-          const hay = `${t.account} ${t.symbol} ${t.side} #${t.tradeNumber} ${t.tradeNumber} ${t.exitTime}`.toLowerCase();
-          return hay.includes(q);
-        })
-        .sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0));
-    }
-
-    function getAccountBalanceAtEnd(acc) {
-      const meta = state.accountMeta[acc] || defaultAccountMeta();
-      const startBal = Number(meta.startBalance) || 0;
-      const pnlSum = state.trades
-        .filter(t => t.account === acc)
-        .reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
-      return startBal + pnlSum;
-    }
-
-    function buildSeries(trades, granularity) {
-      const activeAccounts = state.selectedAccounts;
-      if (!activeAccounts.length) return { labels: [], balances: [] };
-
-      const keyForTs = (ts) => {
-        const d = new Date(ts);
-        if (Number.isNaN(d.getTime())) return "Unknown";
-        const pad = n => String(n).padStart(2, "0");
-        if (granularity === "monthly") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-        if (granularity === "daily") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      };
-
-      const bucketOrder = [];
-      const bucketSet = new Set();
-      for (const t of trades) {
-        const k = keyForTs(t.exitTs || t.entryTs || 0);
-        if (!bucketSet.has(k)) {
-          bucketSet.add(k);
-          bucketOrder.push(k);
-        }
-      }
-
-      const runningByAcc = new Map();
-      const accBucketPnl = new Map();
-      for (const acc of activeAccounts) {
-        const meta = state.accountMeta[acc] || defaultAccountMeta();
-        runningByAcc.set(acc, Number(meta.startBalance) || 0);
-        accBucketPnl.set(acc, new Map());
-      }
-
-      for (const t of trades) {
-        const k = keyForTs(t.exitTs || t.entryTs || 0);
-        const mapForAcc = accBucketPnl.get(t.account);
-        if (mapForAcc) {
-          mapForAcc.set(k, (mapForAcc.get(k) || 0) + (Number(t.pnl) || 0));
-        }
-      }
-
-      const balances = bucketOrder.map(k => {
-        let total = 0;
-        for (const acc of activeAccounts) {
-          const delta = accBucketPnl.get(acc)?.get(k) || 0;
-          const updated = (runningByAcc.get(acc) || 0) + delta;
-          runningByAcc.set(acc, updated);
-          total += updated;
-        }
-        return Number(total.toFixed(2));
-      });
-
-      return { labels: bucketOrder, balances };
-    }
-
-    function renderAccountPills() {
-      const container = document.getElementById("accountPills");
-      container.innerHTML = "";
-
-      for (const acc of state.accounts) {
-        const isChecked = state.selectedAccounts.includes(acc);
-        const label = document.createElement("label");
-        label.className = `account-pill ${isChecked ? "active" : ""}`;
-
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = isChecked;
-        cb.addEventListener("change", () => {
-          if (cb.checked) {
-            if (!state.selectedAccounts.includes(acc)) state.selectedAccounts.push(acc);
-          } else {
-            state.selectedAccounts = state.selectedAccounts.filter(a => a !== acc);
-          }
-          saveLocalState();
-          renderAll();
-        });
-
-        const count = state.trades.filter(t => t.account === acc).length;
-        const meta = state.accountMeta[acc] || defaultAccountMeta();
-        const span = document.createElement("span");
-        span.textContent = `${acc} (${count} • start ${formatCurrency(meta.startBalance)})`;
-
-        label.appendChild(cb);
-        label.appendChild(span);
-        container.appendChild(label);
-      }
-    }
-
-    function renderKpis(trades) {
-      const totalPnl = trades.reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
-      const closedWithPnl = trades.filter(t => Math.abs(Number(t.pnl) || 0) > 1e-9);
-      const wins = closedWithPnl.filter(t => Number(t.pnl) > 0).length;
-      const losses = closedWithPnl.filter(t => Number(t.pnl) < 0).length;
-      const winRate = closedWithPnl.length ? ((wins / closedWithPnl.length) * 100).toFixed(1) : "0.0";
-
-      const activeBalance = state.selectedAccounts.reduce((sum, acc) => sum + getAccountBalanceAtEnd(acc), 0);
-
-      let bestTrade = null;
-      let worstTrade = null;
-      for (const t of trades) {
-        const p = Number(t.pnl) || 0;
-        if (!bestTrade || p > (Number(bestTrade.pnl) || 0)) bestTrade = t;
-        if (!worstTrade || p < (Number(worstTrade.pnl) || 0)) worstTrade = t;
-      }
-
-      const validDurations = trades
-        .map(t => t.durationMs)
-        .filter(d => typeof d === "number" && Number.isFinite(d) && d >= 0)
-        .sort((a, b) => a - b);
-
-      const avgDuration = validDurations.length
-        ? validDurations.reduce((a, b) => a + b, 0) / validDurations.length
-        : null;
-
-      const medianDuration = validDurations.length
-        ? (validDurations.length % 2 === 1
-            ? validDurations[Math.floor(validDurations.length / 2)]
-            : (validDurations[validDurations.length / 2 - 1] + validDurations[validDurations.length / 2]) / 2)
-        : null;
-
-      const startLabel = state.selectedAccounts.length === 1
-        ? `Start: ${getEarliestTradeLabelForAccount(state.selectedAccounts[0])}`
-        : `${state.selectedAccounts.length} accounts combined`;
-
-      const pnlEl = document.getElementById("kpiPnl");
-      pnlEl.textContent = formatCurrency(totalPnl);
-      pnlEl.className = `kpi-value ${totalPnl > 0 ? "pos" : totalPnl < 0 ? "neg" : ""}`;
-
-      document.getElementById("kpiBalance").textContent = formatCurrency(activeBalance);
-      document.getElementById("kpiBalanceSub").textContent =
-        state.selectedAccounts.length === 1
-          ? `Base ${formatCurrency(state.accountMeta[state.selectedAccounts[0]]?.startBalance ?? DEFAULT_START_BALANCE)} • ${startLabel}`
-          : startLabel;
-
-      document.getElementById("kpiPnlSub").textContent = `${trades.length} trades (${state.trades.length} total)`;
-      document.getElementById("kpiWinRate").textContent = `${winRate}%`;
-      document.getElementById("kpiWinSub").textContent = `${wins}W / ${losses}L`;
-
-      if (bestTrade && (Number(bestTrade.pnl) || 0) > 0) {
-        document.getElementById("kpiBest").textContent = formatCurrency(bestTrade.pnl);
-        document.getElementById("kpiBestSub").textContent = `#${bestTrade.tradeNumber || ""} ${bestTrade.symbol || "Trade"}`.trim();
-      } else {
-        document.getElementById("kpiBest").textContent = "$0.00";
-        document.getElementById("kpiBestSub").textContent = "—";
-      }
-
-      if (worstTrade && (Number(worstTrade.pnl) || 0) < 0) {
-        document.getElementById("kpiWorst").textContent = formatCurrency(worstTrade.pnl);
-        document.getElementById("kpiWorstSub").textContent = `#${worstTrade.tradeNumber || ""} ${worstTrade.symbol || "Trade"}`.trim();
-      } else {
-        document.getElementById("kpiWorst").textContent = "$0.00";
-        document.getElementById("kpiWorstSub").textContent = "—";
-      }
-
-      document.getElementById("kpiDuration").textContent = avgDuration !== null ? formatDurationMs(avgDuration) : "—";
-      document.getElementById("kpiDurationSub").textContent = medianDuration !== null
-        ? `Median: ${formatDurationMs(medianDuration)} (${validDurations.length} trades)`
-        : "No paired entry/exit times";
-    }
-
-    function renderChart(trades) {
-      if (typeof Chart === "undefined") return;
-      const granularity = document.getElementById("granularitySelect").value;
-      const { labels, balances } = buildSeries(trades, granularity);
-
-      const viewLabel = state.selectedAccounts.length
-        ? state.selectedAccounts.join(" + ")
-        : "No Account Selected";
-      document.getElementById("chartTitle").textContent = `Equity Balance Curve (${viewLabel}) — ${granularity.toUpperCase()}`;
-
-      const ctx = document.getElementById("balanceChart").getContext("2d");
-      if (chartInstance) chartInstance.destroy();
-
-      chartInstance = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [{
-            label: "Equity Balance (USD)",
-            data: balances,
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56, 189, 248, 0.12)",
-            borderWidth: 2,
-            pointRadius: labels.length > 60 ? 0 : 2.5,
-            fill: true,
-            tension: 0.2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: { legend: { labels: { color: "#cbd5e1" } } },
-          scales: {
-            x: {
-              ticks: { color: "#8fa0bc", maxTicksLimit: 8 },
-              grid: { color: "rgba(143, 160, 188, 0.1)" }
-            },
-            y: {
-              ticks: { color: "#8fa0bc", callback: v => "$" + Number(v).toLocaleString() },
-              grid: { color: "rgba(143, 160, 188, 0.1)" }
-            }
-          }
-        }
-      });
-    }
-
-    function renderTable(trades) {
-      const tbody = document.getElementById("tradeTableBody");
-      const sortedDesc = [...trades].sort((a, b) => (Number(b.exitTs) || 0) - (Number(a.exitTs) || 0)).slice(0, 300);
-
-      if (!sortedDesc.length) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No trades match the current account selection or filter.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = sortedDesc.map(t => {
-        const pnl = Number(t.pnl) || 0;
-        const pnlClass = pnl > 0 ? "pos" : pnl < 0 ? "neg" : "";
-        const sideUpper = String(t.side || "").toUpperCase();
-        const sideClass = sideUpper === "LONG" ? "side-long" : sideUpper === "SHORT" ? "side-short" : "";
-        const pricesStr = (t.entryPrice != null || t.exitPrice != null)
-          ? `${t.entryPrice != null ? t.entryPrice : "—"} → ${t.exitPrice != null ? t.exitPrice : "—"}`
-          : "—";
-        const retStr = (typeof t.returnPct === "number" && Number.isFinite(t.returnPct))
-          ? `${t.returnPct > 0 ? "+" : ""}${t.returnPct.toFixed(2)}%`
-          : "—";
-
-        return `
-          <tr>
-            <td>${escapeHtml(t.exitTime || t.entryTime || "")}</td>
-            <td><span class="badge">${escapeHtml(t.account)}</span></td>
-            <td>#${escapeHtml(t.tradeNumber || "—")}</td>
-            <td><strong>${escapeHtml(t.symbol || "—")}</strong></td>
-            <td><span class="badge ${sideClass}">${escapeHtml(sideUpper || "—")}</span></td>
-            <td>${escapeHtml(formatDurationMs(t.durationMs))}</td>
-            <td>${escapeHtml(pricesStr)}</td>
-            <td>${escapeHtml(t.sizeQty != null && Number.isFinite(t.sizeQty) ? t.sizeQty : "—")}</td>
-            <td class="${pnlClass}">${formatCurrency(pnl)}</td>
-            <td class="${pnlClass}">${escapeHtml(retStr)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function setStatus(msg) {
-      document.getElementById("statusMessage").textContent = msg;
-    }
-
-    function renderAll() {
-      renderAccountPills();
-      const trades = getFilteredTrades();
-      const syncTag = hasGhWriteConfig()
-        ? `GitHub sync enabled (${ghConfig.owner}/${ghConfig.repo})`
-        : "Local cache mode (click GitHub Sync to configure)";
-      document.getElementById("activeViewSubtitle").textContent =
-        `${state.selectedAccounts.length ? `Accounts: ${state.selectedAccounts.join(", ")}` : "No account selected"} • ${syncTag}`;
-      renderKpis(trades);
-      renderChart(trades);
-      renderTable(trades);
-    }
-
-    function wireControls() {
-      const uploadModal = document.getElementById("uploadModal");
-      const existingSelect = document.getElementById("existingAccountSelect");
-      const newAccountInput = document.getElementById("newAccountInput");
-      const uploadStartBalInput = document.getElementById("uploadStartBalanceInput");
-      const fileInput = document.getElementById("fileInput");
-      const pushCheckbox = document.getElementById("pushToGithubCheckbox");
-      const confirmUploadBtn = document.getElementById("confirmUploadBtn");
-
-      const accountModal = document.getElementById("accountModal");
-      const metaAccountSelect = document.getElementById("metaAccountSelect");
-      const metaStartBalInput = document.getElementById("metaStartBalanceInput");
-      const metaDerivedInfo = document.getElementById("metaDerivedInfo");
-
-      const repoModal = document.getElementById("repoModal");
-
-      function syncUploadAccountFields() {
-        const chosen = newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT;
-        const meta = state.accountMeta[chosen] || defaultAccountMeta(DEFAULT_START_BALANCE);
-        uploadStartBalInput.value = meta.startBalance;
-      }
-
-      document.getElementById("openUploadBtn").addEventListener("click", () => {
-        existingSelect.innerHTML = "";
-        for (const acc of state.accounts) {
-          const opt = document.createElement("option");
-          opt.value = acc;
-          opt.textContent = acc;
-          existingSelect.appendChild(opt);
-        }
-        newAccountInput.value = "";
-        fileInput.value = "";
-        syncUploadAccountFields();
-        pushCheckbox.checked = hasGhWriteConfig();
-        document.getElementById("uploadSyncHint").textContent = hasGhWriteConfig()
-          ? `Will merge with latest ${ghConfig.path || "data/trades.json"} in ${ghConfig.owner}/${ghConfig.repo} and commit.`
-          : "No GitHub token saved yet—data will save in this browser unless you open GitHub Sync.";
-        uploadModal.classList.add("open");
-      });
-
-      existingSelect.addEventListener("change", syncUploadAccountFields);
-      newAccountInput.addEventListener("input", syncUploadAccountFields);
-
-      document.getElementById("cancelUploadBtn").addEventListener("click", () => {
-        uploadModal.classList.remove("open");
-      });
-
-      confirmUploadBtn.addEventListener("click", async () => {
-        const file = fileInput.files?.[0];
-        if (!file) {
-          alert("Please select a CSV or JSON file first.");
-          return;
-        }
-
-        const targetAccount = (newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT).trim();
-        const startBalance = parseNumberLoose(uploadStartBalInput.value);
-        const text = await file.text();
-        confirmUploadBtn.disabled = true;
-
+      function loadGhConfig() {
+        const defaults = inferDefaultGhConfig();
         try {
-          let importedTrades = [];
-          if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
-            const parsed = JSON.parse(text);
-            const list = Array.isArray(parsed)
-              ? parsed
-              : (Array.isArray(parsed.trades) ? parsed.trades : (Array.isArray(parsed.rows) ? parsed.rows : []));
-            importedTrades = list.map(item => ({ ...item, account: item.account || targetAccount }));
-          } else {
-            importedTrades = parsePaperTradeHistoryCsv(text, targetAccount);
-          }
-
-          let baseState = state;
-          if (hasGhRepoConfig()) {
-            try {
-              const remoteState = await fetchHostedDatabase();
-              baseState = mergeIntoState(remoteState, state.trades, DEFAULT_ACCOUNT).nextState;
-            } catch {
-              baseState = state;
-            }
-          }
-
-          const override = {
-            startBalance: Number.isFinite(startBalance) ? startBalance : DEFAULT_START_BALANCE
-          };
-
-          const { nextState, added, skipped } = mergeIntoState(baseState, importedTrades, targetAccount, override);
-          if (!nextState.selectedAccounts.includes(targetAccount)) {
-            nextState.selectedAccounts.push(targetAccount);
-          }
-          state = nextState;
-          saveLocalState();
-
-          if (pushCheckbox.checked) {
-            if (!hasGhWriteConfig()) {
-              alert("Saved locally, but GitHub Owner, Repo, or Token is missing. Open 'GitHub Sync' to configure.");
-              setStatus(`Saved locally (+${added} added, ${skipped} duplicates skipped).`);
-            } else {
-              setStatus("Committing merged database to GitHub...");
-              await commitDatabaseToGithub(
-                state,
-                `Update trade history DB for ${targetAccount} (+${added} trades, ${skipped} dupes skipped)`
-              );
-              setStatus(`Hosted DB updated for "${targetAccount}": +${added} trades, ${skipped} duplicates skipped.`);
-            }
-          } else {
-            setStatus(`Saved locally for "${targetAccount}": +${added} trades, ${skipped} duplicates skipped.`);
-          }
-
-          uploadModal.classList.remove("open");
-          renderAll();
-        } catch (err) {
-          alert("Import/sync error: " + err.message);
-          setStatus("Sync failed: " + err.message);
-        } finally {
-          confirmUploadBtn.disabled = false;
+          const raw = localStorage.getItem(GH_CONFIG_KEY);
+          return raw ? { ...defaults, ...safeParseJson(raw, {}) } : defaults;
+        } catch {
+          return defaults;
         }
-      });
-
-      function syncAccountMetaForm() {
-        const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
-        const m = state.accountMeta[acc] || defaultAccountMeta();
-        metaStartBalInput.value = m.startBalance;
-        metaDerivedInfo.textContent = `Earliest trade date (derived): ${getEarliestTradeLabelForAccount(acc)}`;
       }
 
-      document.getElementById("openAccountSetupBtn").addEventListener("click", () => {
-        metaAccountSelect.innerHTML = "";
-        for (const acc of state.accounts) {
-          const opt = document.createElement("option");
-          opt.value = acc;
-          opt.textContent = acc;
-          metaAccountSelect.appendChild(opt);
-        }
-        const initialAcc = state.selectedAccounts[0] || DEFAULT_ACCOUNT;
-        metaAccountSelect.value = state.accounts.includes(initialAcc) ? initialAcc : DEFAULT_ACCOUNT;
-        syncAccountMetaForm();
-        accountModal.classList.add("open");
-      });
+      function saveGhConfig(cfg) {
+        try { localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg)); } catch {}
+      }
 
-      metaAccountSelect.addEventListener("change", syncAccountMetaForm);
+      function defaultAccountMeta(startBalance = DEFAULT_START_BALANCE) {
+        const n = Number(startBalance);
+        return { startBalance: Number.isFinite(n) ? n : DEFAULT_START_BALANCE };
+      }
 
-      document.getElementById("resetStartBalanceBtn").addEventListener("click", () => {
-        metaStartBalInput.value = DEFAULT_START_BALANCE;
-      });
+      function normalizeStateShape(parsed) {
+        const trades = Array.isArray(parsed && parsed.trades)
+          ? parsed.trades.map(t => ({
+              ...t,
+              account: String((t && t.account) || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT
+            }))
+          : [];
 
-      document.getElementById("clearAccountTradesBtn").addEventListener("click", async () => {
-        const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
-        if (!confirm(`Delete all stored trades for account "${acc}"?`)) return;
-        state.trades = state.trades.filter(t => t.account !== acc);
-        saveLocalState();
-        syncAccountMetaForm();
-        renderAll();
-        if (hasGhWriteConfig()) {
-          try {
-            await commitDatabaseToGithub(state, `Clear trades for ${acc}`);
-            setStatus(`Cleared trades for ${acc} and synced to GitHub.`);
-          } catch (err) {
-            setStatus(`Cleared locally; GitHub sync warning: ${err.message}`);
-          }
-        } else {
-          setStatus(`Cleared trades for ${acc} locally.`);
-        }
-      });
+        const rawMeta = (parsed && parsed.accountMeta && typeof parsed.accountMeta === "object")
+          ? parsed.accountMeta
+          : {};
 
-      document.getElementById("cancelAccountBtn").addEventListener("click", () => {
-        accountModal.classList.remove("open");
-      });
+        const accountsSet = new Set([
+          DEFAULT_ACCOUNT,
+          ...(Array.isArray(parsed && parsed.accounts) ? parsed.accounts.map(a => String(a).trim()).filter(Boolean) : []),
+          ...Object.keys(rawMeta).map(k => String(k).trim()).filter(Boolean),
+          ...trades.map(t => t.account)
+        ]);
+        const accounts = Array.from(accountsSet);
 
-      document.getElementById("saveAccountMetaBtn").addEventListener("click", async () => {
-        const acc = metaAccountSelect.value || DEFAULT_ACCOUNT;
-        const sb = parseNumberLoose(metaStartBalInput.value);
-        state.accountMeta[acc] = defaultAccountMeta(Number.isFinite(sb) ? sb : DEFAULT_START_BALANCE);
-        saveLocalState();
-        accountModal.classList.remove("open");
-        renderAll();
-
-        if (hasGhWriteConfig()) {
-          try {
-            setStatus(`Saving ${acc} starting balance to GitHub...`);
-            await commitDatabaseToGithub(state, `Update starting balance for ${acc}`);
-            setStatus(`Updated ${acc} starting balance & synced to GitHub.`);
-          } catch (err) {
-            setStatus(`Saved locally; GitHub sync warning: ${err.message}`);
-          }
-        } else {
-          setStatus(`Saved starting balance for ${acc}.`);
-        }
-      });
-
-      document.getElementById("pullRepoBtn").addEventListener("click", async () => {
-        try {
-          setStatus("Pulling hosted database...");
-          const remoteState = await fetchHostedDatabase();
-          state = mergeIntoState(remoteState, state.trades, DEFAULT_ACCOUNT).nextState;
-          saveLocalState();
-          renderAll();
-          setStatus(`Synced with hosted DB (${state.trades.length} total trades).`);
-        } catch (err) {
-          setStatus("Could not pull hosted DB: " + err.message);
-        }
-      });
-
-      document.getElementById("openRepoConfigBtn").addEventListener("click", () => {
-        document.getElementById("ghOwnerInput").value = ghConfig.owner || "";
-        document.getElementById("ghRepoInput").value = ghConfig.repo || "";
-        document.getElementById("ghBranchInput").value = ghConfig.branch || "main";
-        document.getElementById("ghPathInput").value = ghConfig.path || "data/trades.json";
-        document.getElementById("ghTokenInput").value = ghConfig.token || "";
-        repoModal.classList.add("open");
-      });
-
-      document.getElementById("cancelRepoBtn").addEventListener("click", () => {
-        repoModal.classList.remove("open");
-      });
-
-      document.getElementById("saveRepoBtn").addEventListener("click", () => {
-        ghConfig = {
-          owner: document.getElementById("ghOwnerInput").value.trim(),
-          repo: document.getElementById("ghRepoInput").value.trim(),
-          branch: document.getElementById("ghBranchInput").value.trim() || "main",
-          path: (document.getElementById("ghPathInput").value.trim() || "data/trades.json").replace(/^\/+/, ""),
-          token: document.getElementById("ghTokenInput").value.trim()
-        };
-        saveGhConfig(ghConfig);
-        repoModal.classList.remove("open");
-        renderAll();
-        setStatus("Saved GitHub sync settings.");
-      });
-
-      document.getElementById("clearTokenBtn").addEventListener("click", () => {
-        ghConfig.token = "";
-        document.getElementById("ghTokenInput").value = "";
-        saveGhConfig(ghConfig);
-        renderAll();
-        setStatus("Cleared GitHub token from this browser.");
-      });
-
-      document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        const payload = JSON.stringify({
-          updatedAt: new Date().toISOString(),
-          accounts: state.accounts,
-          accountMeta: state.accountMeta,
-          selectedAccounts: state.selectedAccounts,
-          trades: state.trades
-        }, null, 2);
-        const blob = new Blob([payload], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `tv-trade-history-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setStatus("Exported JSON backup.");
-      });
-
-      document.getElementById("exportCsvBtn").addEventListener("click", () => {
-        const trades = getFilteredTrades();
-        const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-        const headers = [
-          "Account", "Trade number", "Symbol", "Side", "Entry time", "Exit time",
-          "Duration (sec)", "Entry price", "Exit price", "Size (qty)", "Size (value)",
-          "Net PnL USD", "Return %", "Entry Order ID", "Exit Order ID"
-        ];
-        const lines = [
-          headers.map(esc).join(","),
-          ...trades.map(t => [
-            t.account, t.tradeNumber, t.symbol, t.side, t.entryTime, t.exitTime,
-            t.durationMs != null ? Math.round(t.durationMs / 1000) : "",
-            t.entryPrice ?? "", t.exitPrice ?? "", t.sizeQty ?? "", t.sizeValue ?? "",
-            t.pnl,
+        const accountMeta = {};
+        for (const acc of accounts) {
+          const m = rawMeta[acc] || {};
+          accountMeta[acc] = defaultAccountMeta
