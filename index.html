@@ -181,8 +181,12 @@
       margin-bottom: 16px;
     }
 
-    @media (min-width: 768px) {
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(6, 1fr); }
     }
 
     .kpi-card {
@@ -193,22 +197,25 @@
     }
 
     .kpi-label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
 
     .kpi-value {
-      font-size: 1.35rem;
+      font-size: 1.2rem;
       font-weight: 700;
       margin-top: 4px;
     }
 
     .kpi-sub {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .pos { color: var(--pos); }
@@ -243,12 +250,12 @@
     }
 
     @media (min-width: 768px) {
-      .chart-wrap { height: 360px; }
+      .chart-wrap { height: 350px; }
     }
 
     .table-scroll {
       overflow-x: auto;
-      max-height: 420px;
+      max-height: 440px;
       border: 1px solid var(--border);
       border-radius: 8px;
     }
@@ -396,24 +403,34 @@
 
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Combined / Active Balance</div>
+        <div class="kpi-label">Active Balance</div>
         <div class="kpi-value" id="kpiBalance">$0.00</div>
         <div class="kpi-sub" id="kpiBalanceSub">Latest balance after</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Realized PnL</div>
         <div class="kpi-value" id="kpiPnl">$0.00</div>
-        <div class="kpi-sub" id="kpiPnlSub">Sum of selected trades</div>
+        <div class="kpi-sub" id="kpiPnlSub">0 trades</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Win Rate</div>
         <div class="kpi-value" id="kpiWinRate">0.0%</div>
-        <div class="kpi-sub" id="kpiWinSub">0W / 0L closed trades</div>
+        <div class="kpi-sub" id="kpiWinSub">0W / 0L</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Total Trades</div>
-        <div class="kpi-value" id="kpiTrades">0</div>
-        <div class="kpi-sub" id="kpiTradesSub">Deduplicated rows</div>
+        <div class="kpi-label">Best Trade</div>
+        <div class="kpi-value pos" id="kpiBest">$0.00</div>
+        <div class="kpi-sub" id="kpiBestSub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Worst Trade</div>
+        <div class="kpi-value neg" id="kpiWorst">$0.00</div>
+        <div class="kpi-sub" id="kpiWorstSub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Time in Trade</div>
+        <div class="kpi-value" id="kpiDuration">—</div>
+        <div class="kpi-sub" id="kpiDurationSub">Between closes</div>
       </div>
     </section>
 
@@ -438,6 +455,7 @@
             <tr>
               <th>Time</th>
               <th>Account</th>
+              <th>Time Since Prev</th>
               <th>Balance Before</th>
               <th>Balance After</th>
               <th>Realized PnL</th>
@@ -520,12 +538,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "tv_multi_account_dashboard_v2";
+    const STORAGE_KEY = "tv_multi_account_dashboard_v3";
     const GH_CONFIG_KEY = "tv_github_sync_config_v1";
     const DEFAULT_ACCOUNT = "dmc3286";
 
     function inferDefaultGhConfig() {
-      // If hosted on <owner>.github.io/<repo>/, auto-fill owner and repo as a convenience
       const hostParts = window.location.hostname.split(".");
       const pathParts = window.location.pathname.split("/").filter(Boolean);
       let owner = "";
@@ -534,13 +551,7 @@
         owner = hostParts[0] || "";
         repo = pathParts[0] || "";
       }
-      return {
-        owner,
-        repo,
-        branch: "main",
-        path: "data/trades.json",
-        token: ""
-      };
+      return { owner, repo, branch: "main", path: "data/trades.json", token: "" };
     }
 
     function loadGhConfig() {
@@ -548,729 +559,3 @@
       try {
         const raw = localStorage.getItem(GH_CONFIG_KEY);
         if (!raw) return defaults;
-        return { ...defaults, ...JSON.parse(raw) };
-      } catch {
-        return defaults;
-      }
-    }
-
-    function saveGhConfig(cfg) {
-      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
-    }
-
-    let ghConfig = loadGhConfig();
-    let state = loadState();
-    let chartInstance = null;
-
-    function normalizeStateShape(parsed) {
-      const rows = Array.isArray(parsed?.rows)
-        ? parsed.rows.map(r => ({ ...r, account: (r.account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT }))
-        : [];
-      const accounts = Array.isArray(parsed?.accounts) && parsed.accounts.length
-        ? Array.from(new Set([DEFAULT_ACCOUNT, ...parsed.accounts.map(a => String(a).trim()).filter(Boolean)]))
-        : Array.from(new Set([DEFAULT_ACCOUNT, ...rows.map(r => r.account)]));
-      const selectedAccounts = Array.isArray(parsed?.selectedAccounts) && parsed.selectedAccounts.length
-        ? parsed.selectedAccounts.filter(a => accounts.includes(a))
-        : [...accounts];
-
-      return {
-        accounts,
-        selectedAccounts: selectedAccounts.length ? selectedAccounts : [DEFAULT_ACCOUNT],
-        rows: rows.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0))
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return normalizeStateShape(JSON.parse(raw));
-      } catch (e) {
-        console.warn("Could not parse local state:", e);
-      }
-      return normalizeStateShape({
-        accounts: [DEFAULT_ACCOUNT],
-        selectedAccounts: [DEFAULT_ACCOUNT],
-        rows: []
-      });
-    }
-
-    function saveLocalState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    // Per-account deterministic key so overlapping exports never duplicate rows
-    function buildRowKey(account, row) {
-      const acc = String(account || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
-      const timeNorm = String(row.time || "").trim();
-      const beforeNum = Number(row.before);
-      const afterNum = Number(row.after);
-      const pnlNum = Number(row.pnl);
-      const beforeStr = Number.isFinite(beforeNum) ? beforeNum.toFixed(6) : String(row.before ?? "");
-      const afterStr = Number.isFinite(afterNum) ? afterNum.toFixed(6) : String(row.after ?? "");
-      const pnlStr = Number.isFinite(pnlNum) ? pnlNum.toFixed(6) : String(row.pnl ?? "");
-      const actionStr = String(row.action ?? row.comment ?? "").trim();
-      return `${acc}||${timeNorm}||${beforeStr}||${afterStr}||${pnlStr}||${actionStr}`;
-    }
-
-    function parseTimestamp(str) {
-      if (!str) return NaN;
-      const isoCandidate = String(str).trim().replace(" ", "T");
-      const t = Date.parse(isoCandidate);
-      if (!Number.isNaN(t)) return t;
-      const fallback = Date.parse(str);
-      return Number.isNaN(fallback) ? NaN : fallback;
-    }
-
-    function parseCsvText(text, fallbackAccount) {
-      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-      if (!lines.length) return [];
-
-      function splitCsvLine(line) {
-        const out = [];
-        let cur = "";
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-              cur += '"';
-              i++;
-            } else {
-              inQuotes = !inQuotes;
-            }
-          } else if (ch === "," && !inQuotes) {
-            out.push(cur);
-            cur = "";
-          } else {
-            cur += ch;
-          }
-        }
-        out.push(cur);
-        return out;
-      }
-
-      const headers = splitCsvLine(lines[0]).map(h => h.trim().toLowerCase());
-      const hasHeader = headers.some(h => h.includes("time") || h.includes("balance") || h.includes("pnl") || h.includes("action"));
-      const startIdx = hasHeader ? 1 : 0;
-
-      const idxTime = hasHeader ? headers.findIndex(h => h.includes("time")) : 0;
-      const idxBefore = hasHeader ? headers.findIndex(h => h.includes("before")) : 1;
-      const idxAfter = hasHeader ? headers.findIndex(h => h.includes("after")) : 2;
-      const idxPnl = hasHeader ? headers.findIndex(h => h.includes("pnl")) : 3;
-      const idxAction = hasHeader ? headers.findIndex(h => h.includes("action") || h.includes("comment")) : 5;
-      const idxAccount = hasHeader ? headers.findIndex(h => h === "account") : -1;
-
-      const parsed = [];
-      for (let i = startIdx; i < lines.length; i++) {
-        const cols = splitCsvLine(lines[i]);
-        const time = cols[idxTime] ?? "";
-        const before = Number(cols[idxBefore]);
-        const after = Number(cols[idxAfter]);
-        const rawPnl = idxPnl >= 0 ? Number(cols[idxPnl]) : NaN;
-        const pnl = Number.isFinite(rawPnl)
-          ? rawPnl
-          : (Number.isFinite(before) && Number.isFinite(after) ? after - before : 0);
-        const action = idxAction >= 0 ? (cols[idxAction] ?? "") : "";
-        const account = idxAccount >= 0 && cols[idxAccount]?.trim()
-          ? cols[idxAccount].trim()
-          : fallbackAccount;
-
-        const ts = parseTimestamp(time);
-        if (!time && Number.isNaN(ts)) continue;
-
-        parsed.push({
-          account,
-          time,
-          ts: Number.isNaN(ts) ? 0 : ts,
-          before: Number.isFinite(before) ? before : 0,
-          after: Number.isFinite(after) ? after : 0,
-          pnl,
-          action
-        });
-      }
-      return parsed;
-    }
-
-    function mergeIntoState(targetState, incomingRows, defaultAccount) {
-      const next = normalizeStateShape(targetState);
-      const existingKeys = new Set(next.rows.map(r => buildRowKey(r.account, r)));
-      let added = 0;
-      let skipped = 0;
-
-      for (const item of incomingRows) {
-        const acc = String(item.account || defaultAccount || DEFAULT_ACCOUNT).trim() || DEFAULT_ACCOUNT;
-        if (!next.accounts.includes(acc)) {
-          next.accounts.push(acc);
-        }
-        const timeStr = String(item.time || "").trim();
-        const ts = Number.isFinite(Number(item.ts)) && Number(item.ts) > 0
-          ? Number(item.ts)
-          : parseTimestamp(timeStr) || 0;
-        const before = Number(item.before) || 0;
-        const after = Number(item.after) || 0;
-        const pnl = Number.isFinite(Number(item.pnl)) ? Number(item.pnl) : (after - before);
-        const action = String(item.action ?? item.comment ?? "");
-
-        const rowObj = { account: acc, time: timeStr, ts, before, after, pnl, action };
-        const key = buildRowKey(acc, rowObj);
-
-        if (existingKeys.has(key)) {
-          skipped++;
-        } else {
-          existingKeys.add(key);
-          next.rows.push(rowObj);
-          added++;
-        }
-      }
-
-      next.rows.sort((a, b) => a.ts - b.ts);
-      return { nextState: next, added, skipped };
-    }
-
-    function hasGhRepoConfig() {
-      return Boolean(ghConfig.owner?.trim() && ghConfig.repo?.trim());
-    }
-
-    function hasGhWriteConfig() {
-      return Boolean(hasGhRepoConfig() && ghConfig.token?.trim());
-    }
-
-    function getHostedDbUrl() {
-      const path = (ghConfig.path || "data/trades.json").replace(/^\/+/, "");
-      if (hasGhRepoConfig()) {
-        const branch = ghConfig.branch || "main";
-        return `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner.trim())}/${encodeURIComponent(ghConfig.repo.trim())}/${encodeURIComponent(branch)}/${path}?t=${Date.now()}`;
-      }
-      return `${path}?t=${Date.now()}`;
-    }
-
-    async function fetchHostedDatabase() {
-      const res = await fetch(getHostedDbUrl(), { cache: "no-store" });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status} fetching hosted database`);
-      }
-      const data = await res.json();
-      return normalizeStateShape(data);
-    }
-
-    async function getFileShaFromApi(owner, repo, path, branch, token) {
-      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}?ref=${encodeURIComponent(branch)}`;
-      const res = await fetch(url, {
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Accept": "application/vnd.github+json"
-        }
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`GitHub GET error (${res.status}): ${errText.slice(0, 180)}`);
-      }
-      const json = await res.json();
-      return json.sha || null;
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-      }
-      return btoa(bin);
-    }
-
-    async function commitDatabaseToGithub(nextState, commitMessage) {
-      const owner = ghConfig.owner.trim();
-      const repo = ghConfig.repo.trim();
-      const branch = (ghConfig.branch || "main").trim();
-      const path = (ghConfig.path || "data/trades.json").replace(/^\/+/, "");
-      const token = ghConfig.token.trim();
-
-      const contentPayload = JSON.stringify({
-        updatedAt: new Date().toISOString(),
-        accounts: nextState.accounts,
-        selectedAccounts: nextState.selectedAccounts,
-        rows: nextState.rows
-      }, null, 2);
-
-      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}`;
-
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const sha = await getFileShaFromApi(owner, repo, path, branch, token);
-        const body = {
-          message: commitMessage,
-          content: utf8ToBase64(contentPayload),
-          branch
-        };
-        if (sha) body.sha = sha;
-
-        const res = await fetch(url, {
-          method: "PUT",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        });
-
-        if (res.ok) return;
-
-        // Retry once if SHA conflicted with a concurrent commit
-        if (res.status === 409 && attempt === 0) continue;
-
-        const errText = await res.text();
-        throw new Error(`GitHub PUT error (${res.status}): ${errText.slice(0, 180)}`);
-      }
-    }
-
-    function formatCurrency(val) {
-      const num = Number(val) || 0;
-      return num.toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function getFilteredRows() {
-      const activeSet = new Set(state.selectedAccounts);
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      return state.rows
-        .filter(r => activeSet.has(r.account))
-        .filter(r => !q || `${r.account} ${r.action} ${r.time}`.toLowerCase().includes(q))
-        .sort((a, b) => a.ts - b.ts);
-    }
-
-    function buildSeries(rows, granularity) {
-      const activeAccounts = state.selectedAccounts;
-      if (!activeAccounts.length) return { labels: [], balances: [] };
-
-      const keyForTs = (ts) => {
-        const d = new Date(ts);
-        if (Number.isNaN(d.getTime())) return "Unknown";
-        const pad = n => String(n).padStart(2, "0");
-        if (granularity === "monthly") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-        if (granularity === "daily") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-      };
-
-      const bucketOrder = [];
-      const bucketSet = new Set();
-      for (const r of rows) {
-        const k = keyForTs(r.ts);
-        if (!bucketSet.has(k)) {
-          bucketSet.add(k);
-          bucketOrder.push(k);
-        }
-      }
-
-      const lastBalanceByAcc = new Map();
-      const accBucketLastBal = new Map();
-      for (const acc of activeAccounts) accBucketLastBal.set(acc, new Map());
-
-      for (const r of rows) {
-        const k = keyForTs(r.ts);
-        accBucketLastBal.get(r.account).set(k, Number(r.after) || 0);
-      }
-
-      const balances = bucketOrder.map(k => {
-        let sum = 0;
-        for (const acc of activeAccounts) {
-          const mapForAcc = accBucketLastBal.get(acc);
-          if (mapForAcc.has(k)) {
-            lastBalanceByAcc.set(acc, mapForAcc.get(k));
-          }
-          if (lastBalanceByAcc.has(acc)) {
-            sum += lastBalanceByAcc.get(acc);
-          }
-        }
-        return Number(sum.toFixed(2));
-      });
-
-      return { labels: bucketOrder, balances };
-    }
-
-    function renderAccountPills() {
-      const container = document.getElementById("accountPills");
-      container.innerHTML = "";
-
-      for (const acc of state.accounts) {
-        const isChecked = state.selectedAccounts.includes(acc);
-        const label = document.createElement("label");
-        label.className = `account-pill ${isChecked ? "active" : ""}`;
-
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = isChecked;
-        cb.addEventListener("change", () => {
-          if (cb.checked) {
-            if (!state.selectedAccounts.includes(acc)) state.selectedAccounts.push(acc);
-          } else {
-            state.selectedAccounts = state.selectedAccounts.filter(a => a !== acc);
-          }
-          saveLocalState();
-          renderAll();
-        });
-
-        const count = state.rows.filter(r => r.account === acc).length;
-        const span = document.createElement("span");
-        span.textContent = `${acc} (${count})`;
-
-        label.appendChild(cb);
-        label.appendChild(span);
-        container.appendChild(label);
-      }
-    }
-
-    function renderKpis(rows) {
-      const totalPnl = rows.reduce((sum, r) => sum + (Number(r.pnl) || 0), 0);
-      const closedWithPnl = rows.filter(r => Math.abs(Number(r.pnl) || 0) > 1e-9);
-      const wins = closedWithPnl.filter(r => Number(r.pnl) > 0).length;
-      const losses = closedWithPnl.filter(r => Number(r.pnl) < 0).length;
-      const winRate = closedWithPnl.length ? ((wins / closedWithPnl.length) * 100).toFixed(1) : "0.0";
-
-      let latestSum = 0;
-      for (const acc of state.selectedAccounts) {
-        const accRows = state.rows.filter(r => r.account === acc).sort((a, b) => a.ts - b.ts);
-        if (accRows.length) {
-          latestSum += Number(accRows[accRows.length - 1].after) || 0;
-        }
-      }
-
-      const pnlEl = document.getElementById("kpiPnl");
-      pnlEl.textContent = formatCurrency(totalPnl);
-      pnlEl.className = `kpi-value ${totalPnl > 0 ? "pos" : totalPnl < 0 ? "neg" : ""}`;
-
-      document.getElementById("kpiBalance").textContent = formatCurrency(latestSum);
-      document.getElementById("kpiBalanceSub").textContent =
-        state.selectedAccounts.length === 1
-          ? `Account: ${state.selectedAccounts[0]}`
-          : `Combined (${state.selectedAccounts.length} accounts)`;
-
-      document.getElementById("kpiPnlSub").textContent = `Across ${rows.length} visible rows`;
-      document.getElementById("kpiWinRate").textContent = `${winRate}%`;
-      document.getElementById("kpiWinSub").textContent = `${wins}W / ${losses}L`;
-      document.getElementById("kpiTrades").textContent = String(rows.length);
-      document.getElementById("kpiTradesSub").textContent = `${state.rows.length} total stored across all accounts`;
-    }
-
-    function renderChart(rows) {
-      const granularity = document.getElementById("granularitySelect").value;
-      const { labels, balances } = buildSeries(rows, granularity);
-
-      const viewLabel = state.selectedAccounts.length
-        ? state.selectedAccounts.join(" + ")
-        : "No Account Selected";
-      document.getElementById("chartTitle").textContent = `Balance Curve (${viewLabel}) — ${granularity.toUpperCase()}`;
-
-      const ctx = document.getElementById("balanceChart").getContext("2d");
-      if (chartInstance) chartInstance.destroy();
-
-      chartInstance = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [{
-            label: "Account Balance (USD)",
-            data: balances,
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56, 189, 248, 0.12)",
-            borderWidth: 2,
-            pointRadius: labels.length > 60 ? 0 : 2.5,
-            fill: true,
-            tension: 0.2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { labels: { color: "#cbd5e1" } }
-          },
-          scales: {
-            x: {
-              ticks: { color: "#8fa0bc", maxTicksLimit: 8 },
-              grid: { color: "rgba(143, 160, 188, 0.1)" }
-            },
-            y: {
-              ticks: {
-                color: "#8fa0bc",
-                callback: v => "$" + Number(v).toLocaleString()
-              },
-              grid: { color: "rgba(143, 160, 188, 0.1)" }
-            }
-          }
-        }
-      });
-    }
-
-    function renderTable(rows) {
-      const tbody = document.getElementById("tradeTableBody");
-      const sortedDesc = [...rows].sort((a, b) => b.ts - a.ts).slice(0, 300);
-
-      if (!sortedDesc.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">No rows match the current account selection or filter.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = sortedDesc.map(r => {
-        const pnl = Number(r.pnl) || 0;
-        const pnlClass = pnl > 0 ? "pos" : pnl < 0 ? "neg" : "";
-        return `
-          <tr>
-            <td>${escapeHtml(r.time)}</td>
-            <td><span class="badge">${escapeHtml(r.account)}</span></td>
-            <td>${formatCurrency(r.before)}</td>
-            <td>${formatCurrency(r.after)}</td>
-            <td class="${pnlClass}">${formatCurrency(pnl)}</td>
-            <td>${escapeHtml(r.action)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function setStatus(msg) {
-      document.getElementById("statusMessage").textContent = msg;
-    }
-
-    function renderAll() {
-      renderAccountPills();
-      const rows = getFilteredRows();
-      const syncTag = hasGhWriteConfig()
-        ? `GitHub sync enabled (${ghConfig.owner}/${ghConfig.repo})`
-        : "Local cache mode (configure GitHub Sync to commit uploads)";
-      document.getElementById("activeViewSubtitle").textContent =
-        `${state.selectedAccounts.length ? `Accounts: ${state.selectedAccounts.join(", ")}` : "No account selected"} • ${syncTag}`;
-      renderKpis(rows);
-      renderChart(rows);
-      renderTable(rows);
-    }
-
-    // Upload modal
-    const uploadModal = document.getElementById("uploadModal");
-    const existingSelect = document.getElementById("existingAccountSelect");
-    const newAccountInput = document.getElementById("newAccountInput");
-    const fileInput = document.getElementById("fileInput");
-    const pushCheckbox = document.getElementById("pushToGithubCheckbox");
-    const confirmUploadBtn = document.getElementById("confirmUploadBtn");
-
-    document.getElementById("openUploadBtn").addEventListener("click", () => {
-      existingSelect.innerHTML = "";
-      for (const acc of state.accounts) {
-        const opt = document.createElement("option");
-        opt.value = acc;
-        opt.textContent = acc;
-        existingSelect.appendChild(opt);
-      }
-      newAccountInput.value = "";
-      fileInput.value = "";
-      pushCheckbox.checked = hasGhWriteConfig();
-      document.getElementById("uploadSyncHint").textContent = hasGhWriteConfig()
-        ? `Will merge with latest ${ghConfig.path || "data/trades.json"} in ${ghConfig.owner}/${ghConfig.repo} and commit.`
-        : "No GitHub token saved yet—data will save in this browser unless you open GitHub Sync.";
-      uploadModal.classList.add("open");
-    });
-
-    document.getElementById("cancelUploadBtn").addEventListener("click", () => {
-      uploadModal.classList.remove("open");
-    });
-
-    confirmUploadBtn.addEventListener("click", async () => {
-      const file = fileInput.files?.[0];
-      if (!file) {
-        alert("Please select a CSV or JSON file first.");
-        return;
-      }
-
-      const targetAccount = (newAccountInput.value.trim() || existingSelect.value || DEFAULT_ACCOUNT).trim();
-      const text = await file.text();
-      confirmUploadBtn.disabled = true;
-
-      try {
-        let importedRows = [];
-        if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
-          const parsed = JSON.parse(text);
-          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.rows) ? parsed.rows : []);
-          importedRows = list.map(item => ({ ...item, account: item.account || targetAccount }));
-        } else {
-          importedRows = parseCsvText(text, targetAccount);
-        }
-
-        // Start from latest hosted DB if available so we don't overwrite newer trades from another device
-        let baseState = state;
-        if (hasGhRepoConfig()) {
-          try {
-            const remoteState = await fetchHostedDatabase();
-            const mergedLocalIntoRemote = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT);
-            baseState = mergedLocalIntoRemote.nextState;
-          } catch {
-            baseState = state;
-          }
-        }
-
-        const { nextState, added, skipped } = mergeIntoState(baseState, importedRows, targetAccount);
-        if (!nextState.selectedAccounts.includes(targetAccount)) {
-          nextState.selectedAccounts.push(targetAccount);
-        }
-        state = nextState;
-        saveLocalState();
-
-        if (pushCheckbox.checked) {
-          if (!hasGhWriteConfig()) {
-            alert("Saved locally, but GitHub Owner, Repo, or Token is missing. Open 'GitHub Sync' to configure.");
-            setStatus(`Saved locally (+${added} added, ${skipped} duplicates skipped).`);
-          } else {
-            setStatus("Committing merged database to GitHub...");
-            await commitDatabaseToGithub(
-              state,
-              `Update trades DB for ${targetAccount} (+${added} rows, ${skipped} dupes skipped)`
-            );
-            setStatus(`Hosted DB updated for "${targetAccount}": +${added} added, ${skipped} duplicates skipped.`);
-          }
-        } else {
-          setStatus(`Saved locally for "${targetAccount}": +${added} added, ${skipped} duplicates skipped.`);
-        }
-
-        uploadModal.classList.remove("open");
-        renderAll();
-      } catch (err) {
-        alert("Import/sync error: " + err.message);
-        setStatus("Sync failed: " + err.message);
-      } finally {
-        confirmUploadBtn.disabled = false;
-      }
-    });
-
-    // Pull latest hosted DB manually
-    document.getElementById("pullRepoBtn").addEventListener("click", async () => {
-      try {
-        setStatus("Pulling hosted database...");
-        const remoteState = await fetchHostedDatabase();
-        const merged = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT);
-        state = merged.nextState;
-        saveLocalState();
-        renderAll();
-        setStatus(`Synced with hosted DB (${state.rows.length} total rows).`);
-      } catch (err) {
-        setStatus("Could not pull hosted DB: " + err.message);
-      }
-    });
-
-    // GitHub Repo Settings modal
-    const repoModal = document.getElementById("repoModal");
-    document.getElementById("openRepoConfigBtn").addEventListener("click", () => {
-      document.getElementById("ghOwnerInput").value = ghConfig.owner || "";
-      document.getElementById("ghRepoInput").value = ghConfig.repo || "";
-      document.getElementById("ghBranchInput").value = ghConfig.branch || "main";
-      document.getElementById("ghPathInput").value = ghConfig.path || "data/trades.json";
-      document.getElementById("ghTokenInput").value = ghConfig.token || "";
-      repoModal.classList.add("open");
-    });
-
-    document.getElementById("cancelRepoBtn").addEventListener("click", () => {
-      repoModal.classList.remove("open");
-    });
-
-    document.getElementById("saveRepoBtn").addEventListener("click", () => {
-      ghConfig = {
-        owner: document.getElementById("ghOwnerInput").value.trim(),
-        repo: document.getElementById("ghRepoInput").value.trim(),
-        branch: document.getElementById("ghBranchInput").value.trim() || "main",
-        path: (document.getElementById("ghPathInput").value.trim() || "data/trades.json").replace(/^\/+/, ""),
-        token: document.getElementById("ghTokenInput").value.trim()
-      };
-      saveGhConfig(ghConfig);
-      repoModal.classList.remove("open");
-      renderAll();
-      setStatus("Saved GitHub sync settings.");
-    });
-
-    document.getElementById("clearTokenBtn").addEventListener("click", () => {
-      ghConfig.token = "";
-      document.getElementById("ghTokenInput").value = "";
-      saveGhConfig(ghConfig);
-      renderAll();
-      setStatus("Cleared GitHub token from this browser.");
-    });
-
-    // Export buttons
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const payload = JSON.stringify({
-        updatedAt: new Date().toISOString(),
-        accounts: state.accounts,
-        selectedAccounts: state.selectedAccounts,
-        rows: state.rows
-      }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `tv-dashboard-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus("Exported JSON backup.");
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const rows = getFilteredRows();
-      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const headers = ["Account", "Time", "Balance before", "Balance after", "Realized PnL (value)", "Action"];
-      const lines = [
-        headers.map(esc).join(","),
-        ...rows.map(r => [r.account, r.time, r.before, r.after, r.pnl, r.action].map(esc).join(","))
-      ];
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `tv-dashboard-export-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus(`Exported ${rows.length} rows to CSV.`);
-    });
-
-    document.getElementById("selectAllBtn").addEventListener("click", () => {
-      state.selectedAccounts = [...state.accounts];
-      saveLocalState();
-      renderAll();
-    });
-
-    document.getElementById("onlyFirstBtn").addEventListener("click", () => {
-      state.selectedAccounts = [DEFAULT_ACCOUNT];
-      saveLocalState();
-      renderAll();
-    });
-
-    document.getElementById("granularitySelect").addEventListener("change", renderAll);
-    document.getElementById("searchInput").addEventListener("input", renderAll);
-
-    // Initial load: merge hosted DB with any local rows
-    (async () => {
-      renderAll();
-      if (hasGhRepoConfig() || window.location.protocol.startsWith("http")) {
-        try {
-          const remoteState = await fetchHostedDatabase();
-          const merged = mergeIntoState(remoteState, state.rows, DEFAULT_ACCOUNT);
-          state = merged.nextState;
-          saveLocalState();
-          renderAll();
-          setStatus(`Loaded hosted DB (${state.rows.length} rows).`);
-        } catch {
-          setStatus("Using local browser cache.");
-        }
-      }
-    })();
-  </script>
-</body>
-</html>
