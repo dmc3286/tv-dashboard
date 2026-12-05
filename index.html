@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trade Dashboard — v0.7</title>
+  <title>Trade Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -13,8 +13,8 @@
       --border: #263148;
       --text: #e6edf7;
       --muted: #8fa0bc;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent: #64748b;
+      --accent-soft: rgba(148, 163, 184, 0.14);
       --pos: #22c55e;
       --neg: #ef4444;
       --radius: 10px;
@@ -45,32 +45,32 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 10px 14px;
+      padding: 12px 14px;
       margin-bottom: 10px;
     }
 
     .brand-title-row {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      align-items: baseline;
+      gap: 7px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 0.98rem;
+      font-size: 1.45rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
 
     .version-pill {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 600;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      line-height: 1.3;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      line-height: 1.25;
     }
 
     .header-actions {
@@ -91,7 +91,7 @@
 
     .header-actions button,
     .right-controls button,
-    .right-controls select {
+    .chart-granularity-select {
       padding: 4px 8px;
       font-size: 0.75rem;
       border-radius: 6px;
@@ -108,8 +108,6 @@
 
     button:hover:not(:disabled) { background: #202b42; border-color: #3a4a6b; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.primary { background: var(--accent); color: #06101a; border-color: var(--accent); }
-    button.primary:hover:not(:disabled) { background: #56c8fa; }
     button.danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
     button.danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.15); }
 
@@ -118,20 +116,27 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 8px 14px;
-      margin-bottom: 10px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
     }
 
-    .accounts-left {
+    .accounts-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 560px;
+      min-width: 280px;
+    }
+
+    .accounts-top-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      max-width: 72%;
+      gap: 6px;
     }
 
     .accounts-label {
@@ -155,87 +160,54 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
+      color: var(--muted);
       font-size: 0.74rem;
       cursor: pointer;
       user-select: none;
     }
 
     .account-pill.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #bae6fd;
+      background: #222d42;
+      border-color: #4b5d7a;
+      color: #dbe4f0;
     }
 
-    .account-pill input { margin: 0; accent-color: var(--accent); transform: scale(0.88); }
+    .account-pill input { margin: 0; accent-color: #64748b; transform: scale(0.86); }
 
     .right-controls {
-      display: flex;
+      display: inline-flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
 
-    .accounts-balance-box {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      padding-left: 10px;
-      border-left: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .accounts-balance-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-
-    .accounts-balance-value {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .accounts-balance-sub {
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .date-slider-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 8px 14px;
-      margin-bottom: 10px;
-    }
-
-    .date-slider-header {
+    .inline-slider-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 4px;
     }
 
     .date-slider-title {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      white-space: nowrap;
     }
 
     .date-range-readout {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text);
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .dual-range-wrap {
       position: relative;
-      height: 18px;
+      height: 16px;
+      flex: 1 1 180px;
+      max-width: 280px;
       display: flex;
       align-items: center;
     }
@@ -243,7 +215,7 @@
     .range-track {
       position: relative;
       width: 100%;
-      height: 4px;
+      height: 3px;
       background: var(--panel-2);
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -252,8 +224,8 @@
     .range-fill {
       position: absolute;
       top: -1px;
-      height: 4px;
-      background: var(--accent);
+      height: 3px;
+      background: #64748b;
       border-radius: 999px;
     }
 
@@ -268,29 +240,64 @@
       pointer-events: none;
       -webkit-appearance: none;
       appearance: none;
-      height: 18px;
+      height: 16px;
     }
 
     .dual-range-wrap input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 13px;
-      height: 13px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: var(--accent);
+      background: #94a3b8;
       border: 2px solid var(--bg);
       cursor: pointer;
       pointer-events: auto;
     }
 
     .dual-range-wrap input[type="range"]::-moz-range-thumb {
-      width: 13px;
-      height: 13px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: var(--accent);
+      background: #94a3b8;
       border: 2px solid var(--bg);
       cursor: pointer;
       pointer-events: auto;
+    }
+
+    .accounts-balance-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      padding-left: 12px;
+      border-left: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .balance-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .accounts-balance-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .accounts-balance-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .starting-balance-value {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .kpi-grid {
@@ -311,7 +318,8 @@
     }
 
     .kpi-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 1.1rem; font-weight: 700; margin-top: 3px; }
+    .kpi-value { font-size: 1.08rem; font-weight: 700; margin-top: 3px; line-height: 1.25; }
+    .kpi-coin { font-size: 0.84rem; font-weight: 600; color: #cbd5e1; margin-left: 4px; }
     .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
 
     .pos { color: var(--pos); }
@@ -321,11 +329,21 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 12px 14px 14px;
       margin-bottom: 12px;
     }
 
-    .chart-header, .table-toolbar {
+    .chart-toolbar-floating {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chart-wrap { position: relative; height: 310px; width: 100%; }
+
+    .table-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -334,8 +352,7 @@
       margin-bottom: 10px;
     }
 
-    .chart-header h2, .table-toolbar h2 { margin: 0; font-size: 0.92rem; }
-    .chart-wrap { position: relative; height: 300px; width: 100%; }
+    .table-toolbar h2 { margin: 0; font-size: 0.92rem; }
 
     .table-scroll {
       overflow-x: auto;
@@ -406,7 +423,7 @@
 
     .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .hint { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
-    .status-toast { font-size: 0.78rem; color: var(--accent); }
+    .status-toast { font-size: 0.74rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -415,11 +432,11 @@
       <div class="brand">
         <div class="brand-title-row">
           <h1 id="dashboardHeading">Trade Dashboard</h1>
-          <span class="version-pill" id="versionBadge">v0.7</span>
+          <span class="version-pill" id="versionBadge">v0.8</span>
         </div>
       </div>
       <div class="header-actions">
-        <button class="primary" id="openUploadBtn" type="button">+ Upload &amp; Sync</button>
+        <button id="openUploadBtn" type="button">+ Upload &amp; Sync</button>
         <button id="openAccountSetupBtn" type="button">Account Balances</button>
         <button id="pullRepoBtn" type="button">Pull Hosted DB</button>
         <button id="openRepoConfigBtn" type="button">GitHub Sync</button>
@@ -429,41 +446,38 @@
     </header>
 
     <section class="controls-bar">
-      <div class="accounts-left">
-        <span class="accounts-label">Accounts:</span>
-        <div class="account-pills" id="accountPills"></div>
-        <div class="right-controls">
-          <button id="selectAllBtn" type="button">All</button>
-          <button id="onlyFirstBtn" type="button">Single (dmc3286)</button>
-          <select id="granularitySelect" aria-label="Chart Granularity">
-            <option value="daily">Daily</option>
-            <option value="monthly">Monthly</option>
-            <option value="trade">Per Trade</option>
-          </select>
+      <div class="accounts-section">
+        <div class="accounts-top-row">
+          <span class="accounts-label">Accounts:</span>
+          <div class="account-pills" id="accountPills"></div>
+          <div class="right-controls">
+            <button id="selectAllBtn" type="button">All</button>
+          </div>
         </div>
-      </div>
 
-      <div class="accounts-balance-box">
-        <span class="accounts-balance-label">Active Balance</span>
-        <span class="accounts-balance-value" id="kpiBalance">$0.00</span>
-        <span class="accounts-balance-sub" id="kpiBalanceSub">Balance + Net PnL</span>
-      </div>
-    </section>
-
-    <section class="date-slider-card">
-      <div class="date-slider-header">
-        <span class="date-slider-title">Date Range</span>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="inline-slider-row">
+          <span class="date-slider-title">Date Range</span>
+          <div class="dual-range-wrap">
+            <div class="range-track">
+              <div class="range-fill" id="rangeFill" style="left:0%;width:100%;"></div>
+            </div>
+            <input type="range" id="dateMinSlider" min="0" max="100" value="0" aria-label="Range From" />
+            <input type="range" id="dateMaxSlider" min="0" max="100" value="100" aria-label="Range To" />
+          </div>
           <span class="date-range-readout" id="dateRangeReadout">All available dates</span>
           <button id="resetDateRangeBtn" type="button" style="padding:2px 7px;font-size:0.7rem;">Reset</button>
         </div>
       </div>
-      <div class="dual-range-wrap">
-        <div class="range-track">
-          <div class="range-fill" id="rangeFill" style="left:0%;width:100%;"></div>
+
+      <div class="accounts-balance-box">
+        <div class="balance-stat">
+          <span class="accounts-balance-label">Starting Balance</span>
+          <span class="starting-balance-value" id="kpiStartingBalance">$0.00</span>
         </div>
-        <input type="range" id="dateMinSlider" min="0" max="100" value="0" aria-label="Range From" />
-        <input type="range" id="dateMaxSlider" min="0" max="100" value="100" aria-label="Range To" />
+        <div class="balance-stat">
+          <span class="accounts-balance-label">Active Balance</span>
+          <span class="accounts-balance-value" id="kpiBalance">$0.00</span>
+        </div>
       </div>
     </section>
 
@@ -485,12 +499,12 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Best Trade</div>
-        <div class="kpi-value pos" id="kpiBest">$0.00</div>
+        <div class="kpi-value" id="kpiBestMain"><span class="pos" id="kpiBest">$0.00</span></div>
         <div class="kpi-sub" id="kpiBestSub">—</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Worst Trade</div>
-        <div class="kpi-value neg" id="kpiWorst">$0.00</div>
+        <div class="kpi-value" id="kpiWorstMain"><span class="neg" id="kpiWorst">$0.00</span></div>
         <div class="kpi-sub" id="kpiWorstSub">—</div>
       </div>
       <div class="kpi-card">
@@ -501,9 +515,13 @@
     </section>
 
     <section class="chart-card">
-      <div class="chart-header">
-        <h2 id="chartTitle">Trade Dashboard — Balance Curve</h2>
+      <div class="chart-toolbar-floating">
         <span class="status-toast" id="statusMessage">Ready</span>
+        <select id="granularitySelect" class="chart-granularity-select" aria-label="Chart Granularity">
+          <option value="daily">Daily</option>
+          <option value="monthly">Monthly</option>
+          <option value="trade">Per Trade</option>
+        </select>
       </div>
       <div class="chart-wrap">
         <canvas id="balanceChart"></canvas>
@@ -567,7 +585,7 @@
       </div>
       <div class="modal-footer">
         <button id="cancelUploadBtn" type="button">Cancel</button>
-        <button class="primary" id="confirmUploadBtn" type="button">Import &amp; Save</button>
+        <button id="confirmUploadBtn" type="button">Import &amp; Save</button>
       </div>
     </div>
   </div>
@@ -590,7 +608,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="resetStartBalanceBtn" type="button">Reset to $10,000</button>
           <button id="cancelAccountBtn" type="button">Cancel</button>
-          <button class="primary" id="saveAccountMetaBtn" type="button">Save Balance</button>
+          <button id="saveAccountMetaBtn" type="button">Save Balance</button>
         </div>
       </div>
     </div>
@@ -627,20 +645,20 @@
       <div class="modal-footer">
         <button class="danger" id="clearTokenBtn" type="button">Clear Token</button>
         <button id="cancelRepoBtn" type="button">Cancel</button>
-        <button class="primary" id="saveRepoBtn" type="button">Save Settings</button>
+        <button id="saveRepoBtn" type="button">Save Settings</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      const APP_VERSION = "0.7";
+      const APP_VERSION = "0.8";
       const STORAGE_KEY = "tv_trade_history_v2";
       const GH_CONFIG_KEY = "tv_github_sync_config_v1";
       const DEFAULT_ACCOUNT = "dmc3286";
       const DEFAULT_INITIAL_BALANCE = 10000;
 
-      document.title = `Trade Dashboard — v${APP_VERSION}`;
+      document.title = "Trade Dashboard";
       const h1El = document.getElementById("dashboardHeading");
       if (h1El) h1El.textContent = "Trade Dashboard";
       const verBadgeEl = document.getElementById("versionBadge");
@@ -1156,10 +1174,7 @@
 
         const minTs = Math.min(...timestamps);
         const maxTs = Math.max(...timestamps);
-        const prevMinBounds = sliderBounds.minTs;
-        const prevMaxBounds = sliderBounds.maxTs;
-
-        const boundsChanged = (minTs !== prevMinBounds || maxTs !== prevMaxBounds);
+        const boundsChanged = (minTs !== sliderBounds.minTs || maxTs !== sliderBounds.maxTs);
         let activeMinTs = sliderBounds.activeMinTs;
         let activeMaxTs = sliderBounds.activeMaxTs;
 
@@ -1225,7 +1240,13 @@
           .sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0));
       }
 
-      // Active balance is filtered by selectedAccounts only (not by date slider)
+      function getCombinedStartingBalance(accountsList) {
+        return accountsList.reduce((sum, acc) => {
+          const meta = state.accountMeta[acc] || defaultAccountMeta();
+          return sum + (Number(meta.startBalance) || 0);
+        }, 0);
+      }
+
       function getAccountBalanceAtEnd(acc) {
         const meta = state.accountMeta[acc] || defaultAccountMeta();
         const initialBal = Number(meta.startBalance) || 0;
@@ -1235,60 +1256,117 @@
         return initialBal + pnlSum;
       }
 
-      function renderActiveBalance() {
+      // Active balance & starting balance are filtered by selectedAccounts only (not date slider)
+      function renderBalances() {
+        const startBal = getCombinedStartingBalance(state.selectedAccounts);
         const activeBalance = state.selectedAccounts.reduce((sum, acc) => sum + getAccountBalanceAtEnd(acc), 0);
+        document.getElementById("kpiStartingBalance").textContent = formatCurrency(startBal);
         document.getElementById("kpiBalance").textContent = formatCurrency(activeBalance);
-        document.getElementById("kpiBalanceSub").textContent =
-          state.selectedAccounts.length === 1
-            ? `Bal ${formatCurrency(state.accountMeta[state.selectedAccounts[0]]?.startBalance ?? DEFAULT_INITIAL_BALANCE)} + PnL`
-            : `${state.selectedAccounts.length} acct`;
       }
 
+      // Builds an evenly spaced timeline starting from the first registered trade among selected accounts,
+      // using the combined starting balance of all selected accounts from that first trade date forward.
       function buildSeries(trades, granularity) {
         const activeAccounts = state.selectedAccounts;
         if (!activeAccounts.length) return { labels: [], balances: [] };
 
-        const keyForTs = (ts) => {
-          const d = new Date(ts);
-          if (Number.isNaN(d.getTime())) return "Unknown";
-          const pad = n => String(n).padStart(2, "0");
+        const combinedStart = getCombinedStartingBalance(activeAccounts);
+
+        const allSelectedTradeTs = state.trades
+          .filter(t => activeAccounts.includes(t.account))
+          .map(t => Number(t.exitTs) || Number(t.entryTs) || 0)
+          .filter(ts => ts > 0);
+
+        if (!allSelectedTradeTs.length) {
+          return { labels: ["Start"], balances: [Number(combinedStart.toFixed(2))] };
+        }
+
+        const firstRegisteredTs = Math.min(...allSelectedTradeTs);
+        const filteredTs = trades
+          .map(t => Number(t.exitTs) || Number(t.entryTs) || 0)
+          .filter(ts => ts > 0);
+
+        const startTs = filteredTs.length
+          ? Math.max(firstRegisteredTs, Math.min(...filteredTs))
+          : firstRegisteredTs;
+        const endTs = filteredTs.length
+          ? Math.max(...filteredTs)
+          : firstRegisteredTs;
+
+        const pad = n => String(n).padStart(2, "0");
+
+        const bucketKey = (d) => {
           if (granularity === "monthly") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
           if (granularity === "daily") return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
           return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         };
 
-        const bucketOrder = [];
-        const bucketSet = new Set();
+        // Pre-trade PnL before startTs (for selected accounts) so the curve starts accurately at startTs
+        const priorPnl = state.trades
+          .filter(t => activeAccounts.includes(t.account))
+          .filter(t => {
+            const ts = Number(t.exitTs) || Number(t.entryTs) || 0;
+            return ts > 0 && ts < startTs;
+          })
+          .reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
+
+        const pnlByBucket = new Map();
         for (const t of trades) {
-          const k = keyForTs(t.exitTs || t.entryTs || 0);
-          if (!bucketSet.has(k)) { bucketSet.add(k); bucketOrder.push(k); }
+          const ts = Number(t.exitTs) || Number(t.entryTs) || 0;
+          if (!ts) continue;
+          const k = bucketKey(new Date(ts));
+          pnlByBucket.set(k, (pnlByBucket.get(k) || 0) + (Number(t.pnl) || 0));
         }
 
-        const runningByAcc = new Map();
-        const accBucketPnl = new Map();
-        for (const acc of activeAccounts) {
-          const meta = state.accountMeta[acc] || defaultAccountMeta();
-          runningByAcc.set(acc, Number(meta.startBalance) || 0);
-          accBucketPnl.set(acc, new Map());
-        }
-
-        for (const t of trades) {
-          const k = keyForTs(t.exitTs || t.entryTs || 0);
-          const m = accBucketPnl.get(t.account);
-          if (m) m.set(k, (m.get(k) || 0) + (Number(t.pnl) || 0));
-        }
-
-        const balances = bucketOrder.map(k => {
-          let total = 0;
-          for (const acc of activeAccounts) {
-            const updated = (runningByAcc.get(acc) || 0) + (accBucketPnl.get(acc)?.get(k) || 0);
-            runningByAcc.set(acc, updated);
-            total += updated;
+        // Generate evenly spaced date/time steps across [startTs, endTs] even when no trades occurred
+        const labels = [];
+        if (granularity === "monthly") {
+          const cur = new Date(new Date(startTs).getFullYear(), new Date(startTs).getMonth(), 1);
+          const last = new Date(new Date(endTs).getFullYear(), new Date(endTs).getMonth(), 1);
+          while (cur <= last) {
+            labels.push(bucketKey(cur));
+            cur.setMonth(cur.getMonth() + 1);
           }
-          return Number(total.toFixed(2));
+        } else if (granularity === "daily") {
+          const dayMs = 24 * 60 * 60 * 1000;
+          const dStart = new Date(startTs);
+          const cur = new Date(dStart.getFullYear(), dStart.getMonth(), dStart.getDate());
+          const dEnd = new Date(endTs);
+          const last = new Date(dEnd.getFullYear(), dEnd.getMonth(), dEnd.getDate());
+          for (let t = cur.getTime(); t <= last.getTime(); t += dayMs) {
+            labels.push(bucketKey(new Date(t)));
+          }
+        } else {
+          // Per Trade: evenly distributed timestamps across the span (cap steps to keep chart crisp)
+          const totalPoints = Math.min(240, Math.max(2, trades.length * 2));
+          if (endTs <= startTs) {
+            labels.push(bucketKey(new Date(startTs)));
+          } else {
+            const step = (endTs - startTs) / (totalPoints - 1);
+            const seen = new Set();
+            for (let i = 0; i < totalPoints; i++) {
+              const lbl = bucketKey(new Date(Math.round(startTs + step * i)));
+              if (!seen.has(lbl)) {
+                seen.add(lbl);
+                labels.push(lbl);
+              }
+            }
+          }
+        }
+
+        // Also include any exact trade timestamps if a trade fell inside a non-uniform bucket
+        for (const k of pnlByBucket.keys()) {
+          if (!labels.includes(k)) labels.push(k);
+        }
+        labels.sort();
+
+        let running = combinedStart + priorPnl;
+        const balances = labels.map(k => {
+          running += (pnlByBucket.get(k) || 0);
+          return Number(running.toFixed(2));
         });
 
-        return { labels: bucketOrder, balances };
+        return { labels, balances };
       }
 
       function renderAccountPills() {
@@ -1330,6 +1408,15 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function formatDateOnlyFromTrade(t) {
+        if (t && t.exitTs) return formatShortDate(t.exitTs);
+        if (t && t.entryTs) return formatShortDate(t.entryTs);
+        const raw = (t && (t.exitTime || t.entryTime)) || "";
+        const parsed = parseTimestamp(raw);
+        if (!Number.isNaN(parsed)) return formatShortDate(parsed);
+        return raw.split(",")[0].trim() || "—";
       }
 
       function renderKpis(trades) {
@@ -1399,22 +1486,24 @@
         document.getElementById("kpiWinSub").textContent = `${wins}W / ${losses}L`;
 
         if (bestTrade && (Number(bestTrade.pnl) || 0) > 0) {
-          document.getElementById("kpiBest").textContent = formatCurrency(bestTrade.pnl);
-          const bestDate = bestTrade.exitTime || bestTrade.entryTime || formatShortDate(bestTrade.exitTs);
           const bestSym = stripBrokerage(bestTrade.symbol);
-          document.getElementById("kpiBestSub").innerHTML = `${escapeHtml(bestDate)}<br>${escapeHtml(bestSym)}`;
+          document.getElementById("kpiBestMain").innerHTML =
+            `<span class="pos">${escapeHtml(formatCurrency(bestTrade.pnl))}</span>` +
+            (bestSym ? `<span class="kpi-coin">${escapeHtml(bestSym)}</span>` : "");
+          document.getElementById("kpiBestSub").textContent = formatDateOnlyFromTrade(bestTrade);
         } else {
-          document.getElementById("kpiBest").textContent = "$0.00";
+          document.getElementById("kpiBestMain").innerHTML = `<span class="pos">$0.00</span>`;
           document.getElementById("kpiBestSub").textContent = "—";
         }
 
         if (worstTrade && (Number(worstTrade.pnl) || 0) < 0) {
-          document.getElementById("kpiWorst").textContent = formatCurrency(worstTrade.pnl);
-          const worstDate = worstTrade.exitTime || worstTrade.entryTime || formatShortDate(worstTrade.exitTs);
           const worstSym = stripBrokerage(worstTrade.symbol);
-          document.getElementById("kpiWorstSub").innerHTML = `${escapeHtml(worstDate)}<br>${escapeHtml(worstSym)}`;
+          document.getElementById("kpiWorstMain").innerHTML =
+            `<span class="neg">${escapeHtml(formatCurrency(worstTrade.pnl))}</span>` +
+            (worstSym ? `<span class="kpi-coin">${escapeHtml(worstSym)}</span>` : "");
+          document.getElementById("kpiWorstSub").textContent = formatDateOnlyFromTrade(worstTrade);
         } else {
-          document.getElementById("kpiWorst").textContent = "$0.00";
+          document.getElementById("kpiWorstMain").innerHTML = `<span class="neg">$0.00</span>`;
           document.getElementById("kpiWorstSub").textContent = "—";
         }
 
@@ -1432,8 +1521,6 @@
 
         const granularity = granEl.value;
         const { labels, balances } = buildSeries(trades, granularity);
-        const viewLabel = state.selectedAccounts.length ? state.selectedAccounts.join(" + ") : "No Account Selected";
-        document.getElementById("chartTitle").textContent = `Trade Dashboard — Balance Curve (${viewLabel}, ${granularity.toUpperCase()})`;
 
         if (chartInstance) {
           chartInstance.destroy();
@@ -1447,22 +1534,22 @@
             datasets: [{
               label: "Balance (USD)",
               data: balances,
-              borderColor: "#38bdf8",
-              backgroundColor: "rgba(56, 189, 248, 0.12)",
+              borderColor: "#60a5fa",
+              backgroundColor: "rgba(96, 165, 250, 0.1)",
               borderWidth: 2,
-              pointRadius: labels.length > 60 ? 0 : 2.5,
+              pointRadius: labels.length > 60 ? 0 : 2,
               fill: true,
-              tension: 0.2
+              tension: 0.15
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: "index", intersect: false },
-            plugins: { legend: { labels: { color: "#cbd5e1" } } },
+            plugins: { legend: { display: false } },
             scales: {
-              x: { ticks: { color: "#8fa0bc", maxTicksLimit: 8 }, grid: { color: "rgba(143, 160, 188, 0.1)" } },
-              y: { ticks: { color: "#8fa0bc", callback: v => "$" + Number(v).toLocaleString() }, grid: { color: "rgba(143, 160, 188, 0.1)" } }
+              x: { ticks: { color: "#8fa0bc", maxTicksLimit: 10 }, grid: { color: "rgba(143, 160, 188, 0.08)" } },
+              y: { ticks: { color: "#8fa0bc", callback: v => "$" + Number(v).toLocaleString() }, grid: { color: "rgba(143, 160, 188, 0.08)" } }
             }
           }
         });
@@ -1544,7 +1631,7 @@
       function renderAll() {
         try {
           renderAccountPills();
-          renderActiveBalance();
+          renderBalances();
           syncDateSlidersForSelectedAccounts();
           const trades = getFilteredTrades();
           renderKpis(trades);
@@ -1882,14 +1969,6 @@
 
         document.getElementById("selectAllBtn").addEventListener("click", () => {
           state.selectedAccounts = [...state.accounts];
-          sliderBounds.activeMinTs = null;
-          sliderBounds.activeMaxTs = null;
-          saveLocalState();
-          renderAll();
-        });
-
-        document.getElementById("onlyFirstBtn").addEventListener("click", () => {
-          state.selectedAccounts = [DEFAULT_ACCOUNT];
           sliderBounds.activeMinTs = null;
           sliderBounds.activeMaxTs = null;
           saveLocalState();
