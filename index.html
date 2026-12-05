@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trade Dashboard — v0.6</title>
+  <title>Trade Dashboard — v0.7</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -17,7 +17,7 @@
       --accent-soft: rgba(56, 189, 248, 0.14);
       --pos: #22c55e;
       --neg: #ef4444;
-      --radius: 12px;
+      --radius: 10px;
     }
 
     * { box-sizing: border-box; }
@@ -27,13 +27,13 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .container {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 12px 14px;
     }
 
     header {
@@ -41,38 +41,42 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
     }
 
     .brand-title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
-    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .brand h1 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
 
     .version-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 8px;
+      font-size: 0.64rem;
+      font-weight: 600;
+      padding: 1px 6px;
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      line-height: 1.3;
     }
 
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     button, select, input[type="text"], input[type="number"], input[type="password"], input[type="file"] {
@@ -80,9 +84,17 @@
       color: var(--text);
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.88rem;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    .header-actions button,
+    .right-controls button,
+    .right-controls select {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
     }
 
     button {
@@ -91,7 +103,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     button:hover:not(:disabled) { background: #202b42; border-color: #3a4a6b; }
@@ -106,25 +118,44 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 16px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
     }
 
-    .account-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .accounts-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 72%;
+    }
+
+    .accounts-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .account-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
 
     .account-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 4px;
+      padding: 3px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
-      font-size: 0.84rem;
+      font-size: 0.74rem;
       cursor: pointer;
       user-select: none;
     }
@@ -135,15 +166,48 @@
       color: #bae6fd;
     }
 
-    .account-pill input { margin: 0; accent-color: var(--accent); }
-    .right-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .account-pill input { margin: 0; accent-color: var(--accent); transform: scale(0.88); }
+
+    .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .accounts-balance-box {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .accounts-balance-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .accounts-balance-value {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .accounts-balance-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
 
     .date-slider-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
     }
 
     .date-slider-header {
@@ -151,12 +215,12 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 4px;
     }
 
     .date-slider-title {
-      font-size: 0.82rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
@@ -164,14 +228,14 @@
     }
 
     .date-range-readout {
-      font-size: 0.86rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text);
     }
 
     .dual-range-wrap {
       position: relative;
-      height: 28px;
+      height: 18px;
       display: flex;
       align-items: center;
     }
@@ -179,7 +243,7 @@
     .range-track {
       position: relative;
       width: 100%;
-      height: 6px;
+      height: 4px;
       background: var(--panel-2);
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -188,7 +252,7 @@
     .range-fill {
       position: absolute;
       top: -1px;
-      height: 6px;
+      height: 4px;
       background: var(--accent);
       border-radius: 999px;
     }
@@ -198,29 +262,30 @@
       left: 0;
       width: 100%;
       margin: 0;
+      padding: 0;
+      border: none;
       background: transparent;
       pointer-events: none;
       -webkit-appearance: none;
       appearance: none;
-      height: 28px;
+      height: 18px;
     }
 
     .dual-range-wrap input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: var(--accent);
       border: 2px solid var(--bg);
       cursor: pointer;
       pointer-events: auto;
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
     }
 
     .dual-range-wrap input[type="range"]::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: var(--accent);
       border: 2px solid var(--bg);
@@ -231,23 +296,23 @@
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (min-width: 1120px) { .kpi-grid { grid-template-columns: repeat(7, 1fr); } }
+    @media (min-width: 1080px) { .kpi-grid { grid-template-columns: repeat(6, 1fr); } }
 
     .kpi-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 11px 12px;
     }
 
-    .kpi-label { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 1.14rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kpi-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.1rem; font-weight: 700; margin-top: 3px; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
 
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
@@ -256,8 +321,8 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
 
     .chart-header, .table-toolbar {
@@ -266,11 +331,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .chart-header h2, .table-toolbar h2 { margin: 0; font-size: 1rem; }
-    .chart-wrap { position: relative; height: 320px; width: 100%; }
+    .chart-header h2, .table-toolbar h2 { margin: 0; font-size: 0.92rem; }
+    .chart-wrap { position: relative; height: 300px; width: 100%; }
 
     .table-scroll {
       overflow-x: auto;
@@ -279,16 +344,27 @@
       border-radius: 8px;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; white-space: nowrap; }
-    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-weight: 600; z-index: 1; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; white-space: nowrap; }
+    th, td { padding: 8px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 600;
+      z-index: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--text); background: #1e283e; }
+    th .sort-arrow { font-size: 0.68rem; margin-left: 4px; opacity: 0.75; }
     tr:last-child td { border-bottom: none; }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       background: var(--panel-2);
       border: 1px solid var(--border);
       color: #cbd5e1;
@@ -316,21 +392,21 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 18px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
 
-    .modal h3 { margin: 0 0 12px; font-size: 1.05rem; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
-    .field input[type="text"], .field input[type="number"], .field input[type="password"], .field select, .field input[type="file"] { width: 100%; }
+    .modal h3 { margin: 0 0 12px; font-size: 1rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .field input[type="text"], .field input[type="number"], .field input[type="password"], .field select, .field input[type="file"] { width: 100%; padding: 7px 10px; font-size: 0.84rem; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 520px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
-    .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
-    .status-toast { font-size: 0.82rem; color: var(--accent); }
+    .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
+    .status-toast { font-size: 0.78rem; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -339,9 +415,8 @@
       <div class="brand">
         <div class="brand-title-row">
           <h1 id="dashboardHeading">Trade Dashboard</h1>
-          <span class="version-pill" id="versionBadge">v0.6</span>
+          <span class="version-pill" id="versionBadge">v0.7</span>
         </div>
-        <p id="activeViewSubtitle">Ready</p>
       </div>
       <div class="header-actions">
         <button class="primary" id="openUploadBtn" type="button">+ Upload &amp; Sync</button>
@@ -354,30 +429,33 @@
     </header>
 
     <section class="controls-bar">
-      <div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">
-          Accounts (select one or combine multiple):
-        </div>
+      <div class="accounts-left">
+        <span class="accounts-label">Accounts:</span>
         <div class="account-pills" id="accountPills"></div>
+        <div class="right-controls">
+          <button id="selectAllBtn" type="button">All</button>
+          <button id="onlyFirstBtn" type="button">Single (dmc3286)</button>
+          <select id="granularitySelect" aria-label="Chart Granularity">
+            <option value="daily">Daily</option>
+            <option value="monthly">Monthly</option>
+            <option value="trade">Per Trade</option>
+          </select>
+        </div>
       </div>
 
-      <div class="right-controls">
-        <button id="selectAllBtn" type="button">All</button>
-        <button id="onlyFirstBtn" type="button">Single (dmc3286)</button>
-        <select id="granularitySelect" aria-label="Chart Granularity">
-          <option value="daily">Daily</option>
-          <option value="monthly">Monthly</option>
-          <option value="trade">Per Trade</option>
-        </select>
+      <div class="accounts-balance-box">
+        <span class="accounts-balance-label">Active Balance</span>
+        <span class="accounts-balance-value" id="kpiBalance">$0.00</span>
+        <span class="accounts-balance-sub" id="kpiBalanceSub">Balance + Net PnL</span>
       </div>
     </section>
 
     <section class="date-slider-card">
       <div class="date-slider-header">
-        <span class="date-slider-title">Date Range Filter</span>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="date-slider-title">Date Range</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="date-range-readout" id="dateRangeReadout">All available dates</span>
-          <button id="resetDateRangeBtn" type="button" style="padding:5px 10px;font-size:0.78rem;">Reset Range</button>
+          <button id="resetDateRangeBtn" type="button" style="padding:2px 7px;font-size:0.7rem;">Reset</button>
         </div>
       </div>
       <div class="dual-range-wrap">
@@ -390,11 +468,6 @@
     </section>
 
     <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Active Balance</div>
-        <div class="kpi-value" id="kpiBalance">$0.00</div>
-        <div class="kpi-sub" id="kpiBalanceSub">Balance + Net PnL</div>
-      </div>
       <div class="kpi-card">
         <div class="kpi-label">Realized Net PnL</div>
         <div class="kpi-value" id="kpiPnl">$0.00</div>
@@ -440,22 +513,22 @@
     <section class="table-card">
       <div class="table-toolbar">
         <h2>Trade Dashboard — Closed Trades</h2>
-        <input type="text" id="searchInput" placeholder="Filter symbol, long/short, or trade #..." style="max-width:260px;" />
+        <input type="text" id="searchInput" placeholder="Filter symbol, long/short, or trade #..." style="max-width:250px;" />
       </div>
       <div class="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>Exit Time</th>
-              <th>Account</th>
-              <th>Trade #</th>
-              <th>Symbol</th>
-              <th>Side</th>
-              <th>Duration</th>
-              <th>Entry → Exit</th>
-              <th>Size (Qty)</th>
-              <th>Net PnL USD</th>
-              <th>Return %</th>
+              <th data-sort="exitTs">Exit Time <span class="sort-arrow" id="arrow-exitTs">▼</span></th>
+              <th data-sort="account">Account <span class="sort-arrow" id="arrow-account"></span></th>
+              <th data-sort="tradeNumber">Trade # <span class="sort-arrow" id="arrow-tradeNumber"></span></th>
+              <th data-sort="symbol">Symbol <span class="sort-arrow" id="arrow-symbol"></span></th>
+              <th data-sort="side">Side <span class="sort-arrow" id="arrow-side"></span></th>
+              <th data-sort="durationMs">Duration <span class="sort-arrow" id="arrow-durationMs"></span></th>
+              <th data-sort="exitPrice">Entry → Exit <span class="sort-arrow" id="arrow-exitPrice"></span></th>
+              <th data-sort="sizeQty">Size (Qty) <span class="sort-arrow" id="arrow-sizeQty"></span></th>
+              <th data-sort="pnl">Net PnL USD <span class="sort-arrow" id="arrow-pnl"></span></th>
+              <th data-sort="returnPct">Return % <span class="sort-arrow" id="arrow-returnPct"></span></th>
             </tr>
           </thead>
           <tbody id="tradeTableBody"></tbody>
@@ -561,19 +634,11 @@
 
   <script>
     (function () {
-      const APP_VERSION = "0.6";
+      const APP_VERSION = "0.7";
       const STORAGE_KEY = "tv_trade_history_v2";
       const GH_CONFIG_KEY = "tv_github_sync_config_v1";
       const DEFAULT_ACCOUNT = "dmc3286";
       const DEFAULT_INITIAL_BALANCE = 10000;
-
-      // Increments minor step (0.6 -> 0.7 -> ... -> 0.10 -> 0.11) until major bump is requested
-      function nextMinorVersion(verStr) {
-        const parts = String(verStr || "0.6").split(".");
-        const major = parseInt(parts[0], 10) || 0;
-        const minor = (parseInt(parts[1], 10) || 0) + 1;
-        return `${major}.${minor}`;
-      }
 
       document.title = `Trade Dashboard — v${APP_VERSION}`;
       const h1El = document.getElementById("dashboardHeading");
@@ -686,9 +751,12 @@
       let ghConfig = loadGhConfig();
       let state = loadState();
       let chartInstance = null;
-
-      // Date slider bounds (timestamps in ms)
       let sliderBounds = { minTs: 0, maxTs: 0, activeMinTs: null, activeMaxTs: null };
+      let tableSort = { key: "exitTs", dir: "desc" };
+
+      function stripBrokerage(symbolStr) {
+        return String(symbolStr || "").trim().replace(/^[A-Z0-9_]+:/i, "");
+      }
 
       function parseTimestamp(str) {
         if (!str) return NaN;
@@ -1029,8 +1097,7 @@
 
       function formatDurationMs(ms) {
         if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "—";
-        if (ms === 0) return "0m";
-        const totalSec = Math.floor(ms / 1000);
+        const totalSec = Math.round(ms / 1000);
         if (totalSec < 60) return `${totalSec}s`;
         const totalMin = Math.floor(totalSec / 60);
         const days = Math.floor(totalMin / 1440);
@@ -1083,7 +1150,7 @@
           minSlider.min = 0; minSlider.max = 100; minSlider.value = 0; minSlider.disabled = true;
           maxSlider.min = 0; maxSlider.max = 100; maxSlider.value = 100; maxSlider.disabled = true;
           if (fillEl) { fillEl.style.left = "0%"; fillEl.style.width = "100%"; }
-          if (readoutEl) readoutEl.textContent = "No trades in selected accounts";
+          if (readoutEl) readoutEl.textContent = "No trades";
           return;
         }
 
@@ -1152,12 +1219,13 @@
           })
           .filter(t => {
             if (!q) return true;
-            const hay = `${t.account} ${t.symbol} ${t.side} #${t.tradeNumber} ${t.tradeNumber} ${t.exitTime}`.toLowerCase();
+            const hay = `${t.account} ${t.symbol} ${stripBrokerage(t.symbol)} ${t.side} #${t.tradeNumber} ${t.tradeNumber} ${t.exitTime}`.toLowerCase();
             return hay.includes(q);
           })
           .sort((a, b) => (Number(a.exitTs) || 0) - (Number(b.exitTs) || 0));
       }
 
+      // Active balance is filtered by selectedAccounts only (not by date slider)
       function getAccountBalanceAtEnd(acc) {
         const meta = state.accountMeta[acc] || defaultAccountMeta();
         const initialBal = Number(meta.startBalance) || 0;
@@ -1165,6 +1233,15 @@
           .filter(t => t.account === acc)
           .reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
         return initialBal + pnlSum;
+      }
+
+      function renderActiveBalance() {
+        const activeBalance = state.selectedAccounts.reduce((sum, acc) => sum + getAccountBalanceAtEnd(acc), 0);
+        document.getElementById("kpiBalance").textContent = formatCurrency(activeBalance);
+        document.getElementById("kpiBalanceSub").textContent =
+          state.selectedAccounts.length === 1
+            ? `Bal ${formatCurrency(state.accountMeta[state.selectedAccounts[0]]?.startBalance ?? DEFAULT_INITIAL_BALANCE)} + PnL`
+            : `${state.selectedAccounts.length} acct`;
       }
 
       function buildSeries(trades, granularity) {
@@ -1238,14 +1315,21 @@
           });
 
           const count = state.trades.filter(t => t.account === acc).length;
-          const meta = state.accountMeta[acc] || defaultAccountMeta();
           const span = document.createElement("span");
-          span.textContent = `${acc} (${count} • ${formatCurrency(meta.startBalance)})`;
+          span.textContent = `${acc} (${count})`;
 
           label.appendChild(cb);
           label.appendChild(span);
           container.appendChild(label);
         }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
       function renderKpis(trades) {
@@ -1254,7 +1338,6 @@
         const wins = closedWithPnl.filter(t => Number(t.pnl) > 0).length;
         const losses = closedWithPnl.filter(t => Number(t.pnl) < 0).length;
         const winRate = closedWithPnl.length ? ((wins / closedWithPnl.length) * 100).toFixed(1) : "0.0";
-        const activeBalance = state.selectedAccounts.reduce((sum, acc) => sum + getAccountBalanceAtEnd(acc), 0);
 
         const grossProfit = trades
           .map(t => Number(t.pnl) || 0)
@@ -1307,19 +1390,9 @@
               : (validDurations[validDurations.length / 2 - 1] + validDurations[validDurations.length / 2]) / 2)
           : null;
 
-        const firstTradeLabel = state.selectedAccounts.length === 1
-          ? `First trade: ${getFirstTradeLabelForAccount(state.selectedAccounts[0])}`
-          : `${state.selectedAccounts.length} accounts combined`;
-
         const pnlEl = document.getElementById("kpiPnl");
         pnlEl.textContent = formatCurrency(totalPnl);
         pnlEl.className = `kpi-value ${totalPnl > 0 ? "pos" : totalPnl < 0 ? "neg" : ""}`;
-
-        document.getElementById("kpiBalance").textContent = formatCurrency(activeBalance);
-        document.getElementById("kpiBalanceSub").textContent =
-          state.selectedAccounts.length === 1
-            ? `Bal ${formatCurrency(state.accountMeta[state.selectedAccounts[0]]?.startBalance ?? DEFAULT_INITIAL_BALANCE)} • ${firstTradeLabel}`
-            : firstTradeLabel;
 
         document.getElementById("kpiPnlSub").textContent = `${trades.length} trades (${state.trades.length} total)`;
         document.getElementById("kpiWinRate").textContent = `${winRate}%`;
@@ -1328,7 +1401,8 @@
         if (bestTrade && (Number(bestTrade.pnl) || 0) > 0) {
           document.getElementById("kpiBest").textContent = formatCurrency(bestTrade.pnl);
           const bestDate = bestTrade.exitTime || bestTrade.entryTime || formatShortDate(bestTrade.exitTs);
-          document.getElementById("kpiBestSub").textContent = `${bestDate} • ${bestTrade.symbol || ""}`;
+          const bestSym = stripBrokerage(bestTrade.symbol);
+          document.getElementById("kpiBestSub").innerHTML = `${escapeHtml(bestDate)}<br>${escapeHtml(bestSym)}`;
         } else {
           document.getElementById("kpiBest").textContent = "$0.00";
           document.getElementById("kpiBestSub").textContent = "—";
@@ -1337,7 +1411,8 @@
         if (worstTrade && (Number(worstTrade.pnl) || 0) < 0) {
           document.getElementById("kpiWorst").textContent = formatCurrency(worstTrade.pnl);
           const worstDate = worstTrade.exitTime || worstTrade.entryTime || formatShortDate(worstTrade.exitTs);
-          document.getElementById("kpiWorstSub").textContent = `${worstDate} • ${worstTrade.symbol || ""}`;
+          const worstSym = stripBrokerage(worstTrade.symbol);
+          document.getElementById("kpiWorstSub").innerHTML = `${escapeHtml(worstDate)}<br>${escapeHtml(worstSym)}`;
         } else {
           document.getElementById("kpiWorst").textContent = "$0.00";
           document.getElementById("kpiWorstSub").textContent = "—";
@@ -1345,7 +1420,7 @@
 
         document.getElementById("kpiDuration").textContent = avgDuration !== null ? formatDurationMs(avgDuration) : "—";
         document.getElementById("kpiDurationSub").textContent = medianDuration !== null
-          ? `Median: ${formatDurationMs(medianDuration)} (${validDurations.length} trades)`
+          ? `Median: ${formatDurationMs(medianDuration)} (${validDurations.length})`
           : "No paired entry/exit times";
       }
 
@@ -1393,25 +1468,50 @@
         });
       }
 
-      function escapeHtml(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+      function getSortValue(t, key) {
+        switch (key) {
+          case "exitTs": return Number(t.exitTs) || Number(t.entryTs) || 0;
+          case "account": return String(t.account || "").toLowerCase();
+          case "tradeNumber": {
+            const n = Number(t.tradeNumber);
+            return Number.isFinite(n) ? n : String(t.tradeNumber || "").toLowerCase();
+          }
+          case "symbol": return stripBrokerage(t.symbol).toLowerCase();
+          case "side": return String(t.side || "").toLowerCase();
+          case "durationMs": return typeof t.durationMs === "number" && Number.isFinite(t.durationMs) ? t.durationMs : -1;
+          case "exitPrice": return Number(t.exitPrice ?? t.entryPrice ?? -Infinity);
+          case "sizeQty": return Number(t.sizeQty ?? -Infinity);
+          case "pnl": return Number(t.pnl) || 0;
+          case "returnPct": return Number(t.returnPct ?? -Infinity);
+          default: return Number(t.exitTs) || 0;
+        }
+      }
+
+      function updateSortArrows() {
+        document.querySelectorAll("th[data-sort] .sort-arrow").forEach(el => { el.textContent = ""; });
+        const activeArrow = document.getElementById(`arrow-${tableSort.key}`);
+        if (activeArrow) activeArrow.textContent = tableSort.dir === "asc" ? "▲" : "▼";
       }
 
       function renderTable(trades) {
         const tbody = document.getElementById("tradeTableBody");
         if (!tbody) return;
-        const sortedDesc = [...trades].sort((a, b) => (Number(b.exitTs) || 0) - (Number(a.exitTs) || 0)).slice(0, 300);
+        updateSortArrows();
 
-        if (!sortedDesc.length) {
+        const mult = tableSort.dir === "asc" ? 1 : -1;
+        const sorted = [...trades].sort((a, b) => {
+          const va = getSortValue(a, tableSort.key);
+          const vb = getSortValue(b, tableSort.key);
+          if (typeof va === "number" && typeof vb === "number") return (va - vb) * mult;
+          return String(va).localeCompare(String(vb)) * mult;
+        }).slice(0, 300);
+
+        if (!sorted.length) {
           tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No trades match the current filters.</td></tr>`;
           return;
         }
 
-        tbody.innerHTML = sortedDesc.map(t => {
+        tbody.innerHTML = sorted.map(t => {
           const pnl = Number(t.pnl) || 0;
           const pnlClass = pnl > 0 ? "pos" : pnl < 0 ? "neg" : "";
           const sideUpper = String(t.side || "").toUpperCase();
@@ -1422,13 +1522,14 @@
           const retStr = (typeof t.returnPct === "number" && Number.isFinite(t.returnPct))
             ? `${t.returnPct > 0 ? "+" : ""}${t.returnPct.toFixed(2)}%`
             : "—";
+          const symDisplay = stripBrokerage(t.symbol) || "—";
 
           return `
             <tr>
               <td>${escapeHtml(t.exitTime || t.entryTime || "")}</td>
               <td><span class="badge">${escapeHtml(t.account)}</span></td>
               <td>#${escapeHtml(t.tradeNumber || "—")}</td>
-              <td><strong>${escapeHtml(t.symbol || "—")}</strong></td>
+              <td><strong>${escapeHtml(symDisplay)}</strong></td>
               <td><span class="badge ${sideClass}">${escapeHtml(sideUpper || "—")}</span></td>
               <td>${escapeHtml(formatDurationMs(t.durationMs))}</td>
               <td>${escapeHtml(pricesStr)}</td>
@@ -1443,15 +1544,9 @@
       function renderAll() {
         try {
           renderAccountPills();
+          renderActiveBalance();
           syncDateSlidersForSelectedAccounts();
           const trades = getFilteredTrades();
-          const syncTag = hasGhWriteConfig()
-            ? `GitHub sync enabled (${ghConfig.owner}/${ghConfig.repo})`
-            : "Local mode (click GitHub Sync to configure)";
-          const sub = document.getElementById("activeViewSubtitle");
-          if (sub) {
-            sub.textContent = `${state.selectedAccounts.length ? `Accounts: ${state.selectedAccounts.join(", ")}` : "No account selected"} • ${syncTag}`;
-          }
           renderKpis(trades);
           renderTable(trades);
           renderChart(trades);
@@ -1482,6 +1577,20 @@
 
         const dateMinSlider = document.getElementById("dateMinSlider");
         const dateMaxSlider = document.getElementById("dateMaxSlider");
+
+        document.querySelectorAll("th[data-sort]").forEach(th => {
+          th.addEventListener("click", () => {
+            const key = th.getAttribute("data-sort");
+            if (!key) return;
+            if (tableSort.key === key) {
+              tableSort.dir = tableSort.dir === "asc" ? "desc" : "asc";
+            } else {
+              tableSort.key = key;
+              tableSort.dir = "desc";
+            }
+            renderTable(getFilteredTrades());
+          });
+        });
 
         function onSliderInput() {
           let vMin = Number(dateMinSlider.value);
