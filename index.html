@@ -89,6 +89,8 @@
       font-size: 0.74rem;
     }
 
+    select:disabled { opacity: 0.5; cursor: not-allowed; }
+
     button {
       cursor: pointer;
       font-weight: 600;
@@ -333,6 +335,12 @@
       margin-bottom: 6px;
     }
 
+    .chart-controls-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .chart-wrap { position: relative; height: 315px; width: 100%; }
 
     .table-toolbar {
@@ -449,7 +457,7 @@
       <div class="brand">
         <div class="brand-title-row">
           <h1 id="dashboardHeading">Trade Dashboard</h1>
-          <span class="version-pill" id="versionBadge">v0.9</span>
+          <span class="version-pill" id="versionBadge">v0.10</span>
         </div>
       </div>
       <div class="header-actions">
@@ -535,11 +543,17 @@
     <section class="chart-card">
       <div class="chart-toolbar-floating">
         <span class="status-toast" id="statusMessage">Ready</span>
-        <select id="granularitySelect" class="chart-granularity-select" aria-label="Chart Granularity">
-          <option value="daily">Daily</option>
-          <option value="monthly">Monthly</option>
-          <option value="trade">Per Trade</option>
-        </select>
+        <div class="chart-controls-right">
+          <select id="chartMetricSelect" class="chart-granularity-select" aria-label="Chart Metric">
+            <option value="balance">Balance</option>
+            <option value="dailyGain">Daily Gain</option>
+          </select>
+          <select id="granularitySelect" class="chart-granularity-select" aria-label="Chart Granularity">
+            <option value="daily">Daily</option>
+            <option value="monthly">Monthly</option>
+            <option value="trade">Per Trade</option>
+          </select>
+        </div>
       </div>
       <div class="chart-wrap">
         <canvas id="balanceChart"></canvas>
@@ -697,7 +711,7 @@
 
   <script>
     (function () {
-      const APP_VERSION = "0.9";
+      const APP_VERSION = "0.10";
       const STORAGE_KEY = "tv_trade_history_v2";
       const GH_CONFIG_KEY = "tv_github_sync_config_v1";
       const DEFAULT_ACCOUNT = "dmc3286";
@@ -1313,10 +1327,10 @@
       }
 
       // Builds an evenly spaced timeline starting from the first registered trade among selected accounts,
-      // using the combined starting balance of all selected accounts from that first trade date forward.
+      // returning both cumulative balances and per-bucket gains.
       function buildSeries(trades, granularity) {
         const activeAccounts = state.selectedAccounts;
-        if (!activeAccounts.length) return { labels: [], balances: [] };
+        if (!activeAccounts.length) return { labels: [], balances: [], gains: [] };
 
         const combinedStart = getCombinedStartingBalance(activeAccounts);
 
@@ -1326,7 +1340,7 @@
           .filter(ts => ts > 0);
 
         if (!allSelectedTradeTs.length) {
-          return { labels: ["Start"], balances: [Number(combinedStart.toFixed(2))] };
+          return { labels: ["Start"], balances: [Number(combinedStart.toFixed(2))], gains: [0] };
         }
 
         const firstRegisteredTs = Math.min(...allSelectedTradeTs);
@@ -1405,12 +1419,15 @@
         labels.sort();
 
         let running = combinedStart + priorPnl;
+        const gains = [];
         const balances = labels.map(k => {
-          running += (pnlByBucket.get(k) || 0);
+          const bucketGain = pnlByBucket.get(k) || 0;
+          gains.push(Number(bucketGain.toFixed(2)));
+          running += bucketGain;
           return Number(running.toFixed(2));
         });
 
-        return { labels, balances };
+        return { labels, balances, gains };
       }
 
       function renderAccountPills() {
@@ -1557,23 +1574,38 @@
 
       function renderChart(trades) {
         if (typeof window.Chart !== "function") return;
+        const metricEl = document.getElementById("chartMetricSelect");
         const granEl = document.getElementById("granularitySelect");
         const canvas = document.getElementById("balanceChart");
-        if (!granEl || !canvas) return;
+        if (!metricEl || !granEl || !canvas) return;
 
-        const granularity = granEl.value;
-        const { labels, balances } = buildSeries(trades, granularity);
+        const metric = metricEl.value;
+        const isDailyGain = metric === "dailyGain";
+        if (isDailyGain) {
+          granEl.value = "daily";
+          granEl.disabled = true;
+        } else {
+          granEl.disabled = false;
+        }
+
+        const granularity = isDailyGain ? "daily" : granEl.value;
+        const { labels, balances, gains } = buildSeries(trades, granularity);
 
         if (chartInstance) {
           chartInstance.destroy();
           chartInstance = null;
         }
 
-        chartInstance = new window.Chart(canvas.getContext("2d"), {
-          type: "line",
-          data: {
-            labels,
-            datasets: [{
+        const dataset = isDailyGain
+          ? {
+              label: "Daily Gain (USD)",
+              data: gains,
+              backgroundColor: gains.map(v => v >= 0 ? "rgba(34, 197, 94, 0.78)" : "rgba(239, 68, 68, 0.78)"),
+              borderColor: gains.map(v => v >= 0 ? "#22c55e" : "#ef4444"),
+              borderWidth: 1,
+              borderRadius: 3
+            }
+          : {
               label: "Balance (USD)",
               data: balances,
               borderColor: "#60a5fa",
@@ -1582,16 +1614,42 @@
               pointRadius: labels.length > 60 ? 0 : 2,
               fill: true,
               tension: 0.15
-            }]
+            };
+
+        chartInstance = new window.Chart(canvas.getContext("2d"), {
+          type: isDailyGain ? "bar" : "line",
+          data: {
+            labels,
+            datasets: [dataset]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: "index", intersect: false },
-            plugins: { legend: { display: false } },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const val = Number(ctx.parsed.y) || 0;
+                    const prefix = isDailyGain && val > 0 ? "+" : "";
+                    return `${isDailyGain ? "Daily Gain" : "Balance"}: ${prefix}${formatCurrency(val)}`;
+                  }
+                }
+              }
+            },
             scales: {
               x: { ticks: { color: "#8fa0bc", maxTicksLimit: 10 }, grid: { color: "rgba(143, 160, 188, 0.08)" } },
-              y: { ticks: { color: "#8fa0bc", callback: v => "$" + Number(v).toLocaleString() }, grid: { color: "rgba(143, 160, 188, 0.08)" } }
+              y: {
+                ticks: {
+                  color: "#8fa0bc",
+                  callback: v => {
+                    const n = Number(v);
+                    return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString();
+                  }
+                },
+                grid: { color: "rgba(143, 160, 188, 0.08)" }
+              }
             }
           }
         });
@@ -2043,6 +2101,7 @@
           renderAll();
         });
 
+        document.getElementById("chartMetricSelect").addEventListener("change", renderAll);
         document.getElementById("granularitySelect").addEventListener("change", renderAll);
         document.getElementById("searchInput").addEventListener("input", renderAll);
       }
