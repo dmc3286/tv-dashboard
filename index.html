@@ -17,7 +17,7 @@
       --accent-soft: rgba(148, 163, 184, 0.14);
       --pos: #22c55e;
       --neg: #ef4444;
-      --ai: #60a5fa;
+      --gold: #f59e0b;
       --radius: 9px;
     }
 
@@ -103,15 +103,6 @@
 
     button:hover:not(:disabled) { background: #202b42; border-color: #3a4a6b; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.primary-ai {
-      background: rgba(96, 165, 250, 0.16);
-      border-color: rgba(96, 165, 250, 0.45);
-      color: #bfdbfe;
-    }
-    button.primary-ai:hover:not(:disabled) {
-      background: rgba(96, 165, 250, 0.25);
-      border-color: #60a5fa;
-    }
     button.danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
     button.danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.15); }
 
@@ -328,8 +319,9 @@
 
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
+    .gold { color: var(--gold); }
 
-    .chart-card, .table-card, .ai-card {
+    .chart-card, .table-card, .time-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -351,9 +343,10 @@
       gap: 6px;
     }
 
-    .chart-wrap { position: relative; height: 300px; width: 100%; }
+    .chart-wrap { position: relative; height: 290px; width: 100%; }
 
-    .ai-header {
+    /* Time & Session Performance Analytics */
+    .time-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -362,81 +355,209 @@
       margin-bottom: 8px;
     }
 
-    .ai-title-wrap {
+    .time-title-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
 
-    .ai-header h2 {
+    .time-header h2 {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
-    .ai-badge {
-      font-size: 0.65rem;
+    .time-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--panel-2);
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .time-tab {
+      padding: 3px 9px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
       font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(96, 165, 250, 0.12);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      color: #93c5fd;
     }
 
-    .ai-actions {
-      display: flex;
+    .time-tab:hover {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.08);
+      border-color: transparent;
+    }
+
+    .time-tab.active {
+      background: #222d42;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+
+    .time-controls {
+      display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
     }
 
-    .ai-quick-prompt-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
+    .golden-strip {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
-    .ai-quick-prompt-row input[type="text"] {
-      flex: 1 1 260px;
-      padding: 5px 9px;
-      font-size: 0.76rem;
-    }
+    @media (min-width: 640px) { .golden-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1080px) { .golden-strip { grid-template-columns: repeat(4, 1fr); } }
 
-    .ai-output {
+    .golden-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 10px 12px;
-      font-size: 0.81rem;
-      line-height: 1.5;
-      color: #dbe6f5;
-      max-height: 360px;
-      overflow-y: auto;
+      padding: 7px 10px;
     }
 
-    .ai-output.empty {
+    .golden-card.highlight-gold {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), var(--panel-2));
+    }
+
+    .golden-label {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--muted);
-      font-size: 0.76rem;
     }
 
-    .ai-output h4 {
-      margin: 10px 0 4px;
-      font-size: 0.84rem;
-      color: #93c5fd;
+    .golden-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .golden-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .time-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 960px) {
+      .time-layout {
+        grid-template-columns: 1.15fr 1fr;
+      }
+    }
+
+    .time-chart-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      height: 270px;
+      position: relative;
+    }
+
+    .time-blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      align-content: start;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    @media (min-width: 600px) {
+      .time-blocks-grid.hourly-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .time-block {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.15s ease;
+    }
+
+    .time-block.is-golden {
+      border-color: rgba(245, 158, 11, 0.7);
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .time-block.is-worst {
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .time-block.is-empty {
+      opacity: 0.45;
+    }
+
+    .block-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .block-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .block-tag {
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
 
-    .ai-output h4:first-child { margin-top: 0; }
-    .ai-output p { margin: 4px 0 8px; }
-    .ai-output ul { margin: 4px 0 8px; padding-left: 18px; }
-    .ai-output li { margin-bottom: 4px; }
-    .ai-output code {
-      background: rgba(15, 23, 42, 0.8);
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 0.76rem;
+    .tag-gold {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .tag-worst {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .block-pnl {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .block-meta {
+      font-size: 0.67rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .block-subnote {
+      font-size: 0.63rem;
+      color: var(--muted);
     }
 
     .table-toolbar {
@@ -514,15 +635,10 @@
     .modal h3 { margin: 0 0 12px; font-size: 1rem; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-    .field input[type="text"], .field input[type="number"], .field input[type="password"], .field select, .field input[type="file"], .field textarea {
+    .field input[type="text"], .field input[type="number"], .field input[type="password"], .field select, .field input[type="file"] {
       width: 100%;
       padding: 7px 10px;
       font-size: 0.84rem;
-    }
-    .field textarea {
-      min-height: 96px;
-      resize: vertical;
-      line-height: 1.4;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -564,13 +680,12 @@
       <div class="brand">
         <div class="brand-title-row">
           <h1 id="dashboardHeading">Trade Dashboard</h1>
-          <span class="version-pill" id="versionBadge">v0.12</span>
+          <span class="version-pill" id="versionBadge">v0.13</span>
         </div>
       </div>
       <div class="header-actions">
         <button id="openUploadBtn" type="button">+ Upload &amp; Sync</button>
         <button id="openAccountSetupBtn" type="button">Account Balances</button>
-        <button id="openGeminiConfigBtn" type="button">Gemini Coach</button>
         <button id="pullRepoBtn" type="button">Pull Hosted DB</button>
         <button id="openRepoConfigBtn" type="button">GitHub Sync</button>
         <button id="exportJsonBtn" type="button">Backup JSON</button>
@@ -668,22 +783,60 @@
       </div>
     </section>
 
-    <section class="ai-card">
-      <div class="ai-header">
-        <div class="ai-title-wrap">
-          <h2>AI Strategy Coach</h2>
-          <span class="ai-badge" id="aiModelBadge">Gemini • Not Configured</span>
+    <!-- Time & Session Performance Analytics -->
+    <section class="time-card">
+      <div class="time-header">
+        <div class="time-title-group">
+          <h2>Time &amp; Session Edge</h2>
+          <div class="time-tabs" role="tablist" aria-label="Time Breakdown View">
+            <button type="button" class="time-tab active" data-time-view="hourly">Hourly (24h)</button>
+            <button type="button" class="time-tab" data-time-view="session">Dayparts &amp; Schedule</button>
+            <button type="button" class="time-tab" data-time-view="dow">Day of Week</button>
+          </div>
         </div>
-        <div class="ai-actions">
-          <button id="aiConfigureBtn" type="button">Playbook &amp; API Key</button>
-          <button id="aiAnalyzeBtn" class="primary-ai" type="button">Analyze Chart Days &amp; Style</button>
+        <div class="time-controls">
+          <select id="timeAnchorSelect" aria-label="Timestamp Anchor">
+            <option value="entry">By Entry Time</option>
+            <option value="exit">By Exit Time</option>
+          </select>
+          <select id="timeMetricSelect" aria-label="Time Metric">
+            <option value="netPnl">Net PnL ($)</option>
+            <option value="avgPnl">Avg PnL / Trade ($)</option>
+            <option value="winRate">Win Rate (%)</option>
+            <option value="profitFactor">Profit Factor</option>
+            <option value="tradeCount">Trade Count</option>
+          </select>
         </div>
       </div>
-      <div class="ai-quick-prompt-row">
-        <input type="text" id="aiFocusInput" placeholder="Optional focus (e.g., 'Check if I overtraded after losses this week' or 'Review my short hold times')..." />
+
+      <div class="golden-strip" id="goldenSummaryStrip">
+        <div class="golden-card highlight-gold">
+          <div class="golden-label">Golden Hour (Best Hour)</div>
+          <div class="golden-value gold" id="goldenHourVal">—</div>
+          <div class="golden-sub" id="goldenHourSub">—</div>
+        </div>
+        <div class="golden-card">
+          <div class="golden-label">Avoid Hour (Worst Hour)</div>
+          <div class="golden-value neg" id="worstHourVal">—</div>
+          <div class="golden-sub" id="worstHourSub">—</div>
+        </div>
+        <div class="golden-card">
+          <div class="golden-label">Best Session / Schedule</div>
+          <div class="golden-value pos" id="bestSessionVal">—</div>
+          <div class="golden-sub" id="bestSessionSub">—</div>
+        </div>
+        <div class="golden-card">
+          <div class="golden-label">Best Day of Week</div>
+          <div class="golden-value pos" id="bestDowVal">—</div>
+          <div class="golden-sub" id="bestDowSub">—</div>
+        </div>
       </div>
-      <div class="ai-output empty" id="aiOutputBox">
-        Configure your Gemini API key and trading playbook rules, then click <strong>Analyze Chart Days &amp; Style</strong>. Gemini will inspect your daily chart calendar, hold times, sizing, and win/loss streaks to call out style drift and suggest adjustments.
+
+      <div class="time-layout">
+        <div class="time-chart-box">
+          <canvas id="timeBreakdownChart"></canvas>
+        </div>
+        <div class="time-blocks-grid hourly-grid" id="timeBlocksGrid"></div>
       </div>
     </section>
 
@@ -800,47 +953,6 @@
     </div>
   </div>
 
-  <!-- Gemini AI Coach Modal -->
-  <div class="modal-backdrop" id="geminiModal" role="dialog" aria-modal="true">
-    <div class="modal">
-      <h3>AI Strategy Coach — Gemini Settings &amp; Playbook</h3>
-      <div class="field">
-        <label for="geminiApiKeyInput">Google AI Studio API Key</label>
-        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
-        <div class="hint">Stored locally in your browser only. Get a key at <code>aistudio.google.com</code>.</div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="geminiModelSelect">Gemini Model</label>
-          <select id="geminiModelSelect">
-            <option value="gemini-4-neon">gemini-4-neon (Fast &amp; Cost-Efficient)</option>
-            <option value="gemini-4-carbon">gemini-4-carbon (Deepest Reasoning)</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-            <option value="custom">Custom Model ID...</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="geminiCustomModelInput">Custom Model Endpoint (Optional)</label>
-          <input type="text" id="geminiCustomModelInput" placeholder="e.g., gemini-4-neon" />
-        </div>
-      </div>
-      <div class="field" style="margin-bottom:0;">
-        <label for="geminiPlaybookInput">My Trading Style &amp; Rules (Used to Flag Style Drift)</label>
-        <textarea id="geminiPlaybookInput" placeholder="Example:
-- Style: Momentum scalping on liquid crypto perps (BTC, ETH, SOL, etc.).
-- Hold time target: 2 to 20 minutes; never let a scalp turn into an overnight hold.
-- Risk rules: Max 5 trades per day; stop trading after 2 consecutive losses or -$150 daily drawdown.
-- Entry discipline: Trade with trend, avoid chasing extended candles."></textarea>
-        <div class="hint">Gemini compares your actual chart days, hold durations, and sizing against these rules.</div>
-      </div>
-      <div class="modal-footer">
-        <button class="danger" id="clearGeminiKeyBtn" type="button">Clear Key</button>
-        <button id="cancelGeminiBtn" type="button">Cancel</button>
-        <button id="saveGeminiBtn" type="button">Save Settings</button>
-      </div>
-    </div>
-  </div>
-
   <!-- GitHub Sync Modal -->
   <div class="modal-backdrop" id="repoModal" role="dialog" aria-modal="true">
     <div class="modal">
@@ -879,12 +991,14 @@
 
   <script>
     (function () {
-      const APP_VERSION = "0.12";
+      const APP_VERSION = "0.13";
       const STORAGE_KEY = "tv_trade_history_v2";
       const GH_CONFIG_KEY = "tv_github_sync_config_v1";
-      const GEMINI_CONFIG_KEY = "tv_gemini_coach_config_v1";
       const DEFAULT_ACCOUNT = "dmc3286";
       const DEFAULT_INITIAL_BALANCE = 10000;
+
+      // Remove obsolete AI coach localStorage key if present
+      try { localStorage.removeItem("tv_gemini_coach_config_v1"); } catch {}
 
       document.title = "Trade Dashboard";
       const h1El = document.getElementById("dashboardHeading");
@@ -941,32 +1055,6 @@
 
       function saveGhConfig(cfg) {
         try { localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg)); } catch {}
-      }
-
-      function loadGeminiConfig() {
-        const defaults = {
-          apiKey: "",
-          model: "gemini-4-neon",
-          customModel: "",
-          playbook: ""
-        };
-        try {
-          const raw = localStorage.getItem(GEMINI_CONFIG_KEY);
-          return raw ? { ...defaults, ...safeParseJson(raw, {}) } : defaults;
-        } catch {
-          return defaults;
-        }
-      }
-
-      function saveGeminiConfig(cfg) {
-        try { localStorage.setItem(GEMINI_CONFIG_KEY, JSON.stringify(cfg)); } catch {}
-      }
-
-      function getActiveGeminiModel() {
-        if (geminiConfig.model === "custom" && geminiConfig.customModel && geminiConfig.customModel.trim()) {
-          return geminiConfig.customModel.trim();
-        }
-        return geminiConfig.model || "gemini-4-neon";
       }
 
       function defaultAccountMeta(initialBalance = DEFAULT_INITIAL_BALANCE) {
@@ -1037,9 +1125,10 @@
       }
 
       let ghConfig = loadGhConfig();
-      let geminiConfig = loadGeminiConfig();
       let state = loadState();
       let chartInstance = null;
+      let timeChartInstance = null;
+      let activeTimeView = "hourly"; // "hourly" | "session" | "dow"
       let sliderBounds = { minTs: 0, maxTs: 0, activeMinTs: null, activeMaxTs: null };
       let tableSort = { key: "exitTs", dir: "desc" };
 
@@ -1382,6 +1471,11 @@
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         });
+      }
+
+      function formatSignedCurrency(val) {
+        const num = Number(val) || 0;
+        return (num > 0 ? "+" : "") + formatCurrency(num);
       }
 
       function formatDurationMs(ms) {
@@ -1874,6 +1968,350 @@
         });
       }
 
+      // =========================================================
+      // Time of Day, Dayparts/Schedule & Day of Week Analytics
+      // =========================================================
+      function formatHourLabel(h) {
+        if (h === 0) return "12 AM";
+        if (h < 12) return `${h} AM`;
+        if (h === 12) return "12 PM";
+        return `${h - 12} PM`;
+      }
+
+      function createEmptyBucket(key, label, subnote = "") {
+        return {
+          key,
+          label,
+          subnote,
+          trades: 0,
+          wins: 0,
+          losses: 0,
+          netPnl: 0,
+          grossProfit: 0,
+          grossLossAbs: 0
+        };
+      }
+
+      function addTradeToBucket(b, pnl) {
+        b.trades += 1;
+        b.netPnl += pnl;
+        if (pnl > 1e-9) {
+          b.wins += 1;
+          b.grossProfit += pnl;
+        } else if (pnl < -1e-9) {
+          b.losses += 1;
+          b.grossLossAbs += Math.abs(pnl);
+        }
+      }
+
+      function finalizeBucket(b) {
+        const closed = b.wins + b.losses;
+        const winRate = closed > 0 ? (b.wins / closed) * 100 : 0;
+        const avgPnl = b.trades > 0 ? b.netPnl / b.trades : 0;
+        const profitFactor = b.grossLossAbs > 0
+          ? b.grossProfit / b.grossLossAbs
+          : (b.grossProfit > 0 ? 99 : 0);
+        const pfDisplay = b.grossLossAbs > 0
+          ? (b.grossProfit / b.grossLossAbs).toFixed(2)
+          : (b.grossProfit > 0 ? "∞" : "—");
+        return {
+          ...b,
+          winRate,
+          avgPnl,
+          profitFactor,
+          pfDisplay
+        };
+      }
+
+      function getTradeAnchorDate(t, anchor) {
+        const ts = anchor === "entry"
+          ? (Number(t.entryTs) || Number(t.exitTs) || 0)
+          : (Number(t.exitTs) || Number(t.entryTs) || 0);
+        if (!ts) return null;
+        const d = new Date(ts);
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+
+      function computeTimeAnalytics(trades, anchor) {
+        // 1. Hourly (0-23)
+        const hourlyBuckets = Array.from({ length: 24 }, (_, h) =>
+          createEmptyBucket(`h_${h}`, formatHourLabel(h), `${String(h).padStart(2, "0")}:00–${String(h).padStart(2, "0")}:59`)
+        );
+
+        // 2. Dayparts & Schedule (overlapping categories so user sees both dayparts and work hours/weekends)
+        const sessionDefs = [
+          { key: "morning", label: "Morning", subnote: "6:00 AM – 11:59 AM", match: (h, dow) => h >= 6 && h < 12 },
+          { key: "afternoon", label: "Afternoon", subnote: "12:00 PM – 5:59 PM", match: (h, dow) => h >= 12 && h < 18 },
+          { key: "night", label: "Night", subnote: "6:00 PM – 11:59 PM", match: (h, dow) => h >= 18 && h <= 23 },
+          { key: "lateNight", label: "Late Night", subnote: "12:00 AM – 5:59 AM", match: (h, dow) => h >= 0 && h < 6 },
+          { key: "workHours", label: "Work Hours", subnote: "Mon–Fri • 9 AM – 5 PM", match: (h, dow) => dow >= 1 && dow <= 5 && h >= 9 && h < 17 },
+          { key: "offHoursWeekday", label: "Off-Hours (M–F)", subnote: "Mon–Fri • Before 9a / After 5p", match: (h, dow) => dow >= 1 && dow <= 5 && (h < 9 || h >= 17) },
+          { key: "weekend", label: "Weekends", subnote: "Saturday & Sunday", match: (h, dow) => dow === 0 || dow === 6 }
+        ];
+        const sessionBuckets = sessionDefs.map(s => createEmptyBucket(s.key, s.label, s.subnote));
+
+        // 3. Day of Week (Mon-Fri first, plus Sat/Sun)
+        const dowOrder = [
+          { dow: 1, key: "mon", label: "Monday", subnote: "Weekday" },
+          { dow: 2, key: "tue", label: "Tuesday", subnote: "Weekday" },
+          { dow: 3, key: "wed", label: "Wednesday", subnote: "Weekday" },
+          { dow: 4, key: "thu", label: "Thursday", subnote: "Weekday" },
+          { dow: 5, key: "fri", label: "Friday", subnote: "Weekday" },
+          { dow: 6, key: "sat", label: "Saturday", subnote: "Weekend" },
+          { dow: 0, key: "sun", label: "Sunday", subnote: "Weekend" }
+        ];
+        const dowBuckets = dowOrder.map(d => createEmptyBucket(d.key, d.label, d.subnote));
+        const dowIndexMap = new Map(dowOrder.map((d, idx) => [d.dow, idx]));
+
+        for (const t of trades) {
+          const d = getTradeAnchorDate(t, anchor);
+          if (!d) continue;
+          const h = d.getHours();
+          const dow = d.getDay(); // 0=Sun..6=Sat
+          const pnl = Number(t.pnl) || 0;
+
+          addTradeToBucket(hourlyBuckets[h], pnl);
+
+          sessionDefs.forEach((def, idx) => {
+            if (def.match(h, dow)) {
+              addTradeToBucket(sessionBuckets[idx], pnl);
+            }
+          });
+
+          const dIdx = dowIndexMap.get(dow);
+          if (dIdx !== undefined) {
+            addTradeToBucket(dowBuckets[dIdx], pnl);
+          }
+        }
+
+        return {
+          hourly: hourlyBuckets.map(finalizeBucket),
+          session: sessionBuckets.map(finalizeBucket),
+          dow: dowBuckets.map(finalizeBucket)
+        };
+      }
+
+      function pickBestAndWorst(buckets, metric) {
+        const active = buckets.filter(b => b.trades > 0);
+        if (!active.length) return { best: null, worst: null };
+
+        const score = (b) => {
+          switch (metric) {
+            case "avgPnl": return b.avgPnl;
+            case "winRate": return b.winRate;
+            case "profitFactor": return b.profitFactor;
+            case "tradeCount": return b.trades;
+            case "netPnl":
+            default: return b.netPnl;
+          }
+        };
+
+        let best = active[0];
+        let worst = active[0];
+        for (const b of active) {
+          if (score(b) > score(best)) best = b;
+          if (score(b) < score(worst)) worst = b;
+        }
+        return { best, worst };
+      }
+
+      function formatBucketMetricValue(b, metric) {
+        if (!b || b.trades === 0) return "—";
+        switch (metric) {
+          case "avgPnl": return formatSignedCurrency(b.avgPnl);
+          case "winRate": return `${b.winRate.toFixed(1)}%`;
+          case "profitFactor": return b.pfDisplay;
+          case "tradeCount": return `${b.trades} trades`;
+          case "netPnl":
+          default: return formatSignedCurrency(b.netPnl);
+        }
+      }
+
+      function getNumericMetricValue(b, metric) {
+        if (!b || b.trades === 0) return 0;
+        switch (metric) {
+          case "avgPnl": return Number(b.avgPnl.toFixed(2));
+          case "winRate": return Number(b.winRate.toFixed(1));
+          case "profitFactor": return b.grossLossAbs > 0 ? Number(b.profitFactor.toFixed(2)) : (b.grossProfit > 0 ? 5 : 0);
+          case "tradeCount": return b.trades;
+          case "netPnl":
+          default: return Number(b.netPnl.toFixed(2));
+        }
+      }
+
+      function renderTimeAnalytics(trades) {
+        const anchor = ($("timeAnchorSelect") && $("timeAnchorSelect").value) || "entry";
+        const metric = ($("timeMetricSelect") && $("timeMetricSelect").value) || "netPnl";
+        const analytics = computeTimeAnalytics(trades, anchor);
+
+        // Update Golden Summary Strip
+        const { best: bestHour, worst: worstHour } = pickBestAndWorst(analytics.hourly, metric);
+        const { best: bestSession } = pickBestAndWorst(analytics.session, metric);
+        const { best: bestDow } = pickBestAndWorst(analytics.dow, metric);
+
+        if ($("goldenHourVal") && $("goldenHourSub")) {
+          if (bestHour) {
+            $("goldenHourVal").textContent = `${bestHour.label} (${formatBucketMetricValue(bestHour, metric)})`;
+            $("goldenHourSub").textContent = `${formatSignedCurrency(bestHour.netPnl)} • ${bestHour.winRate.toFixed(0)}% WR • ${bestHour.trades} trades`;
+          } else {
+            $("goldenHourVal").textContent = "—";
+            $("goldenHourSub").textContent = "No trades in range";
+          }
+        }
+
+        if ($("worstHourVal") && $("worstHourSub")) {
+          if (worstHour) {
+            $("worstHourVal").textContent = `${worstHour.label} (${formatBucketMetricValue(worstHour, metric)})`;
+            $("worstHourSub").textContent = `${formatSignedCurrency(worstHour.netPnl)} • ${worstHour.winRate.toFixed(0)}% WR • ${worstHour.trades} trades`;
+          } else {
+            $("worstHourVal").textContent = "—";
+            $("worstHourSub").textContent = "No trades in range";
+          }
+        }
+
+        if ($("bestSessionVal") && $("bestSessionSub")) {
+          if (bestSession) {
+            $("bestSessionVal").textContent = `${bestSession.label} (${formatBucketMetricValue(bestSession, metric)})`;
+            $("bestSessionSub").textContent = `${formatSignedCurrency(bestSession.netPnl)} • ${bestSession.winRate.toFixed(0)}% WR • ${bestSession.trades} trades`;
+          } else {
+            $("bestSessionVal").textContent = "—";
+            $("bestSessionSub").textContent = "No trades in range";
+          }
+        }
+
+        if ($("bestDowVal") && $("bestDowSub")) {
+          if (bestDow) {
+            $("bestDowVal").textContent = `${bestDow.label} (${formatBucketMetricValue(bestDow, metric)})`;
+            $("bestDowSub").textContent = `${formatSignedCurrency(bestDow.netPnl)} • ${bestDow.winRate.toFixed(0)}% WR • ${bestDow.trades} trades`;
+          } else {
+            $("bestDowVal").textContent = "—";
+            $("bestDowSub").textContent = "No trades in range";
+          }
+        }
+
+        // Select active dataset for chart + blocks
+        const activeBuckets = analytics[activeTimeView] || analytics.hourly;
+        const { best: activeBest, worst: activeWorst } = pickBestAndWorst(activeBuckets, metric);
+
+        // Render Dynamic Block Display
+        const gridEl = $("timeBlocksGrid");
+        if (gridEl) {
+          gridEl.className = `time-blocks-grid ${activeTimeView === "hourly" ? "hourly-grid" : ""}`;
+          gridEl.innerHTML = activeBuckets.map(b => {
+            const isGold = activeBest && b.key === activeBest.key && b.trades > 0;
+            const isWorst = activeWorst && b.key === activeWorst.key && b.trades > 0 && activeWorst.key !== activeBest.key;
+            const isEmpty = b.trades === 0;
+            const valClass = isEmpty ? "" : (b.netPnl > 0 ? "pos" : b.netPnl < 0 ? "neg" : "");
+            const primaryDisplay = isEmpty ? "$0.00" : formatBucketMetricValue(b, metric);
+            const secondaryLine = metric === "netPnl"
+              ? `Avg ${formatSignedCurrency(b.avgPnl)}`
+              : `Net ${formatSignedCurrency(b.netPnl)}`;
+
+            return `
+              <div class="time-block ${isGold ? "is-golden" : ""} ${isWorst ? "is-worst" : ""} ${isEmpty ? "is-empty" : ""}">
+                <div class="block-top">
+                  <span class="block-title">${escapeHtml(b.label)}</span>
+                  ${isGold ? `<span class="block-tag tag-gold">Golden</span>` : ""}
+                  ${isWorst ? `<span class="block-tag tag-worst">Worst</span>` : ""}
+                </div>
+                <div class="block-pnl ${valClass}">${escapeHtml(primaryDisplay)}</div>
+                <div class="block-meta">
+                  <span>${b.trades} tr • ${b.trades ? b.winRate.toFixed(0) + "% WR" : "—"}</span>
+                  <span>PF ${escapeHtml(b.pfDisplay)}</span>
+                </div>
+                <div class="block-subnote">${escapeHtml(b.subnote)} • ${escapeHtml(secondaryLine)}</div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // Render Bar Chart
+        if (typeof window.Chart === "function") {
+          const canvas = $("timeBreakdownChart");
+          if (canvas) {
+            if (timeChartInstance) {
+              timeChartInstance.destroy();
+              timeChartInstance = null;
+            }
+
+            const labels = activeBuckets.map(b => b.label);
+            const values = activeBuckets.map(b => getNumericMetricValue(b, metric));
+
+            const bgColors = activeBuckets.map(b => {
+              if (b.trades === 0) return "rgba(148, 163, 184, 0.14)";
+              if (activeBest && b.key === activeBest.key) return "rgba(245, 158, 11, 0.85)";
+              if (metric === "winRate") return b.winRate >= 50 ? "rgba(34, 197, 94, 0.72)" : "rgba(239, 68, 68, 0.72)";
+              if (metric === "profitFactor") return b.profitFactor >= 1 ? "rgba(34, 197, 94, 0.72)" : "rgba(239, 68, 68, 0.72)";
+              if (metric === "tradeCount") return "rgba(96, 165, 250, 0.75)";
+              return b.netPnl >= 0 ? "rgba(34, 197, 94, 0.75)" : "rgba(239, 68, 68, 0.75)";
+            });
+
+            const borderColors = activeBuckets.map(b => {
+              if (b.trades === 0) return "rgba(148, 163, 184, 0.25)";
+              if (activeBest && b.key === activeBest.key) return "#f59e0b";
+              if (metric === "winRate") return b.winRate >= 50 ? "#22c55e" : "#ef4444";
+              if (metric === "profitFactor") return b.profitFactor >= 1 ? "#22c55e" : "#ef4444";
+              if (metric === "tradeCount") return "#60a5fa";
+              return b.netPnl >= 0 ? "#22c55e" : "#ef4444";
+            });
+
+            timeChartInstance = new window.Chart(canvas.getContext("2d"), {
+              type: "bar",
+              data: {
+                labels,
+                datasets: [{
+                  label: metric,
+                  data: values,
+                  backgroundColor: bgColors,
+                  borderColor: borderColors,
+                  borderWidth: 1,
+                  borderRadius: 3
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    callbacks: {
+                      label: ctx => {
+                        const b = activeBuckets[ctx.dataIndex];
+                        if (!b) return "";
+                        return [
+                          `Net PnL: ${formatSignedCurrency(b.netPnl)}`,
+                          `Avg PnL: ${formatSignedCurrency(b.avgPnl)}`,
+                          `Win Rate: ${b.winRate.toFixed(1)}% (${b.wins}W / ${b.losses}L)`,
+                          `Profit Factor: ${b.pfDisplay} • ${b.trades} trades`
+                        ];
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  x: {
+                    ticks: { color: "#8fa0bc", maxRotation: 45, minRotation: 0, font: { size: 10 } },
+                    grid: { color: "rgba(143, 160, 188, 0.06)" }
+                  },
+                  y: {
+                    ticks: {
+                      color: "#8fa0bc",
+                      callback: v => {
+                        const n = Number(v);
+                        if (metric === "winRate") return `${n}%`;
+                        if (metric === "profitFactor" || metric === "tradeCount") return `${n}`;
+                        return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString();
+                      }
+                    },
+                    grid: { color: "rgba(143, 160, 188, 0.08)" }
+                  }
+                }
+              }
+            });
+          }
+        }
+      }
+
       function getSortValue(t, key) {
         switch (key) {
           case "exitTs": return Number(t.exitTs) || Number(t.entryTs) || 0;
@@ -1947,299 +2385,6 @@
         }).join("");
       }
 
-      function buildStrategyTelemetry(trades) {
-        const pad = n => String(n).padStart(2, "0");
-        const dayKey = (ts) => {
-          const d = new Date(ts);
-          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-        };
-
-        const { labels, balances, gains } = buildSeries(trades, "daily");
-        const dayStatsMap = new Map();
-
-        for (let i = 0; i < labels.length; i++) {
-          dayStatsMap.set(labels[i], {
-            date: labels[i],
-            netPnl: gains[i],
-            endBalance: balances[i],
-            trades: 0,
-            wins: 0,
-            losses: 0,
-            symbols: new Set(),
-            durationsMs: [],
-            tradeSequencePnl: []
-          });
-        }
-
-        const bySymbol = new Map();
-        const bySide = {
-          long: { trades: 0, wins: 0, pnl: 0 },
-          short: { trades: 0, wins: 0, pnl: 0 }
-        };
-        const allDurations = [];
-
-        for (const t of trades) {
-          const ts = Number(t.exitTs) || Number(t.entryTs) || 0;
-          const pnl = Number(t.pnl) || 0;
-          const sym = stripBrokerage(t.symbol) || "UNKNOWN";
-          const side = String(t.side || "").toLowerCase();
-
-          if (ts > 0) {
-            const dk = dayKey(ts);
-            if (!dayStatsMap.has(dk)) {
-              dayStatsMap.set(dk, {
-                date: dk,
-                netPnl: 0,
-                endBalance: null,
-                trades: 0,
-                wins: 0,
-                losses: 0,
-                symbols: new Set(),
-                durationsMs: [],
-                tradeSequencePnl: []
-              });
-            }
-            const ds = dayStatsMap.get(dk);
-            ds.trades += 1;
-            if (pnl > 0) ds.wins += 1;
-            else if (pnl < 0) ds.losses += 1;
-            ds.symbols.add(sym);
-            ds.tradeSequencePnl.push(Number(pnl.toFixed(2)));
-            if (typeof t.durationMs === "number" && Number.isFinite(t.durationMs) && t.durationMs >= 0) {
-              ds.durationsMs.push(t.durationMs);
-            }
-          }
-
-          if (!bySymbol.has(sym)) bySymbol.set(sym, { symbol: sym, trades: 0, wins: 0, pnl: 0 });
-          const sObj = bySymbol.get(sym);
-          sObj.trades += 1;
-          if (pnl > 0) sObj.wins += 1;
-          sObj.pnl += pnl;
-
-          if (side === "long" || side === "short") {
-            bySide[side].trades += 1;
-            if (pnl > 0) bySide[side].wins += 1;
-            bySide[side].pnl += pnl;
-          }
-
-          if (typeof t.durationMs === "number" && Number.isFinite(t.durationMs) && t.durationMs >= 0) {
-            allDurations.push(t.durationMs);
-          }
-        }
-
-        const sortedDurations = [...allDurations].sort((a, b) => a - b);
-        const medianDurMs = sortedDurations.length
-          ? sortedDurations[Math.floor(sortedDurations.length / 2)]
-          : null;
-        const avgDurMs = sortedDurations.length
-          ? sortedDurations.reduce((a, b) => a + b, 0) / sortedDurations.length
-          : null;
-
-        const chartDays = Array.from(dayStatsMap.values()).map(d => {
-          const avgDayDur = d.durationsMs.length
-            ? formatDurationMs(d.durationsMs.reduce((a, b) => a + b, 0) / d.durationsMs.length)
-            : "—";
-          return {
-            date: d.date,
-            netPnl: Number(d.netPnl.toFixed(2)),
-            endBalance: d.endBalance,
-            trades: d.trades,
-            wins: d.wins,
-            losses: d.losses,
-            avgHold: avgDayDur,
-            symbols: Array.from(d.symbols),
-            intradayPnlSequence: d.tradeSequencePnl
-          };
-        });
-
-        const symbolSummary = Array.from(bySymbol.values())
-          .map(s => ({
-            symbol: s.symbol,
-            trades: s.trades,
-            winRatePct: s.trades ? Number(((s.wins / s.trades) * 100).toFixed(1)) : 0,
-            netPnl: Number(s.pnl.toFixed(2))
-          }))
-          .sort((a, b) => b.trades - a.trades);
-
-        const recentTrades = trades.slice(-40).map(t => ({
-          account: t.account,
-          tradeNumber: t.tradeNumber,
-          symbol: stripBrokerage(t.symbol),
-          side: t.side,
-          entryTime: t.entryTime,
-          exitTime: t.exitTime,
-          holdTime: formatDurationMs(t.durationMs),
-          sizeQty: t.sizeQty,
-          sizeValue: t.sizeValue,
-          pnl: Number((Number(t.pnl) || 0).toFixed(2)),
-          returnPct: t.returnPct
-        }));
-
-        return {
-          selectedAccounts: state.selectedAccounts,
-          startingBalance: Number(getCombinedStartingBalance(state.selectedAccounts).toFixed(2)),
-          totalFilteredTrades: trades.length,
-          overallHoldTime: {
-            average: avgDurMs !== null ? formatDurationMs(avgDurMs) : "—",
-            median: medianDurMs !== null ? formatDurationMs(medianDurMs) : "—"
-          },
-          sideBreakdown: {
-            long: {
-              trades: bySide.long.trades,
-              winRatePct: bySide.long.trades ? Number(((bySide.long.wins / bySide.long.trades) * 100).toFixed(1)) : 0,
-              netPnl: Number(bySide.long.pnl.toFixed(2))
-            },
-            short: {
-              trades: bySide.short.trades,
-              winRatePct: bySide.short.trades ? Number(((bySide.short.wins / bySide.short.trades) * 100).toFixed(1)) : 0,
-              netPnl: Number(bySide.short.pnl.toFixed(2))
-            }
-          },
-          symbolSummary,
-          chartDays,
-          recentTrades
-        };
-      }
-
-      function renderBasicMarkdown(mdText) {
-        const lines = String(mdText || "").split(/\r?\n/);
-        let html = "";
-        let inList = false;
-
-        const formatInline = (s) => escapeHtml(s)
-          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/`([^`]+)`/g, "<code>$1</code>");
-
-        for (const rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line) {
-            if (inList) { html += "</ul>"; inList = false; }
-            continue;
-          }
-          if (/^#{1,4}\s+/.test(line)) {
-            if (inList) { html += "</ul>"; inList = false; }
-            html += `<h4>${formatInline(line.replace(/^#{1,4}\s+/, ""))}</h4>`;
-          } else if (/^[-*•]\s+/.test(line)) {
-            if (!inList) { html += "<ul>"; inList = true; }
-            html += `<li>${formatInline(line.replace(/^[-*•]\s+/, ""))}</li>`;
-          } else {
-            if (inList) { html += "</ul>"; inList = false; }
-            html += `<p>${formatInline(line)}</p>`;
-          }
-        }
-        if (inList) html += "</ul>";
-        return html || `<p>${escapeHtml(mdText)}</p>`;
-      }
-
-      async function runGeminiStrategyAnalysis() {
-        const outputBox = $("aiOutputBox");
-        const analyzeBtn = $("aiAnalyzeBtn");
-        const focusInput = $("aiFocusInput");
-
-        if (!geminiConfig.apiKey || !geminiConfig.apiKey.trim()) {
-          if ($("geminiModal")) $("geminiModal").classList.add("open");
-          return;
-        }
-
-        const trades = getFilteredTrades();
-        if (!trades.length) {
-          if (outputBox) {
-            outputBox.classList.remove("empty");
-            outputBox.innerHTML = "<p>No trades are currently visible under your selected accounts and date range. Select an account with trades first.</p>";
-          }
-          return;
-        }
-
-        const model = getActiveGeminiModel();
-        const telemetry = buildStrategyTelemetry(trades);
-        const userPlaybook = (geminiConfig.playbook || "").trim();
-        const userFocus = (focusInput ? focusInput.value : "").trim();
-
-        const systemPrompt = [
-          "You are an objective, sharp quantitative trading coach reviewing a trader's actual execution log and daily chart days.",
-          "Analyze their trading style, consistency, risk discipline, and daily chart patterns.",
-          "Specifically call out when they drifted out of their stated playbook/style (or out of their own statistical baseline—such as revenge-trading after red trades, overtrading on losing days, letting losers run far beyond their median hold time, or sizing inconsistently).",
-          "Be concrete: cite exact dates from chartDays, exact symbols, hold times, and dollar figures.",
-          "Structure your response with these concise sections using ### headings and bullet points:",
-          "### Trading Style Profile",
-          "### Chart Days & Execution Patterns",
-          "### Style Drift & Discipline Callouts",
-          "### Actionable Adjustments"
-        ].join("\n");
-
-        const userPrompt = [
-          userPlaybook
-            ? `TRADER'S STATED PLAYBOOK & RULES:\n${userPlaybook}`
-            : "TRADER'S STATED PLAYBOOK & RULES:\n(None provided yet—infer their natural baseline style from median hold time, trade frequency, and symbols, then flag deviations from that baseline.)",
-          userFocus ? `\nSPECIFIC FOCUS QUESTION FROM TRADER:\n${userFocus}` : "",
-          `\nDASHBOARD TELEMETRY & CHART DAYS (JSON):\n${JSON.stringify(telemetry)}`
-        ].join("\n");
-
-        if (analyzeBtn) {
-          analyzeBtn.disabled = true;
-          analyzeBtn.textContent = "Analyzing...";
-        }
-        if (outputBox) {
-          outputBox.classList.remove("empty");
-          outputBox.innerHTML = `<p>Sending ${telemetry.chartDays.length} chart days and ${trades.length} trades to <code>${escapeHtml(model)}</code>...</p>`;
-        }
-
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-          const res = await fetchWithTimeout(url, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": geminiConfig.apiKey.trim()
-            },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.4 }
-            })
-          }, 30000);
-
-          const data = await res.json();
-          if (!res.ok) {
-            const errMsg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
-            throw new Error(errMsg);
-          }
-
-          const replyText = data?.candidates?.[0]?.content?.parts
-            ?.map(p => p.text || "")
-            .join("\n")
-            .trim();
-
-          if (!replyText) {
-            throw new Error("Gemini returned an empty response.");
-          }
-
-          if (outputBox) outputBox.innerHTML = renderBasicMarkdown(replyText);
-          setStatus(`Gemini strategy review complete (${model}).`);
-        } catch (err) {
-          if (outputBox) {
-            outputBox.innerHTML = `<p class="neg"><strong>Gemini API Error:</strong> ${escapeHtml(err.message)}</p><p>Check your API key and selected model in <strong>Playbook &amp; API Key</strong>.</p>`;
-          }
-          setStatus("Gemini analysis failed.");
-        } finally {
-          if (analyzeBtn) {
-            analyzeBtn.disabled = false;
-            analyzeBtn.textContent = "Analyze Chart Days & Style";
-          }
-        }
-      }
-
-      function updateAiBadge() {
-        const badge = $("aiModelBadge");
-        if (!badge) return;
-        const model = getActiveGeminiModel();
-        if (geminiConfig.apiKey && geminiConfig.apiKey.trim()) {
-          badge.textContent = `Gemini • ${model}`;
-        } else {
-          badge.textContent = "Gemini • API Key Needed";
-        }
-      }
-
       function renderAll() {
         try {
           renderAccountPills();
@@ -2247,9 +2392,9 @@
           syncDateSlidersForSelectedAccounts();
           const trades = getFilteredTrades();
           renderKpis(trades);
-          renderTable(trades);
           renderChart(trades);
-          updateAiBadge();
+          renderTimeAnalytics(trades);
+          renderTable(trades);
         } catch (err) {
           setStatus("Render error: " + (err && err.message ? err.message : String(err)));
         }
@@ -2257,18 +2402,6 @@
 
       function closeAllModals() {
         document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
-      }
-
-      function openGeminiSettings() {
-        if ($("geminiApiKeyInput")) $("geminiApiKeyInput").value = geminiConfig.apiKey || "";
-        const modelSel = $("geminiModelSelect");
-        const knownModels = ["gemini-4-neon", "gemini-4-carbon", "gemini-3.8-flash"];
-        if (modelSel) {
-          modelSel.value = knownModels.includes(geminiConfig.model) ? geminiConfig.model : "custom";
-        }
-        if ($("geminiCustomModelInput")) $("geminiCustomModelInput").value = geminiConfig.customModel || "";
-        if ($("geminiPlaybookInput")) $("geminiPlaybookInput").value = geminiConfig.playbook || "";
-        if ($("geminiModal")) $("geminiModal").classList.add("open");
       }
 
       function syncUploadAccountFields() {
@@ -2305,6 +2438,21 @@
             renderTable(getFilteredTrades());
           });
         });
+
+        // Time view tabs
+        document.querySelectorAll(".time-tab[data-time-view]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const view = btn.getAttribute("data-time-view");
+            if (!view) return;
+            activeTimeView = view;
+            document.querySelectorAll(".time-tab[data-time-view]").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderTimeAnalytics(getFilteredTrades());
+          });
+        });
+
+        onEvent("timeAnchorSelect", "change", () => renderTimeAnalytics(getFilteredTrades()));
+        onEvent("timeMetricSelect", "change", () => renderTimeAnalytics(getFilteredTrades()));
 
         function onSliderInput() {
           const dateMinSlider = $("dateMinSlider");
@@ -2343,8 +2491,9 @@
 
           const trades = getFilteredTrades();
           renderKpis(trades);
-          renderTable(trades);
           renderChart(trades);
+          renderTimeAnalytics(trades);
+          renderTable(trades);
         }
 
         onEvent("dateMinSlider", "input", onSliderInput);
@@ -2365,34 +2514,6 @@
             if (e.target === backdrop) closeAllModals();
           });
         });
-
-        // Gemini Coach
-        onEvent("openGeminiConfigBtn", "click", openGeminiSettings);
-        onEvent("aiConfigureBtn", "click", openGeminiSettings);
-        onEvent("cancelGeminiBtn", "click", closeAllModals);
-
-        onEvent("saveGeminiBtn", "click", () => {
-          geminiConfig = {
-            apiKey: ($("geminiApiKeyInput") && $("geminiApiKeyInput").value.trim()) || "",
-            model: ($("geminiModelSelect") && $("geminiModelSelect").value) || "gemini-4-neon",
-            customModel: ($("geminiCustomModelInput") && $("geminiCustomModelInput").value.trim()) || "",
-            playbook: ($("geminiPlaybookInput") && $("geminiPlaybookInput").value.trim()) || ""
-          };
-          saveGeminiConfig(geminiConfig);
-          updateAiBadge();
-          closeAllModals();
-          setStatus("Saved Gemini Coach settings.");
-        });
-
-        onEvent("clearGeminiKeyBtn", "click", () => {
-          geminiConfig.apiKey = "";
-          if ($("geminiApiKeyInput")) $("geminiApiKeyInput").value = "";
-          saveGeminiConfig(geminiConfig);
-          updateAiBadge();
-          setStatus("Cleared Gemini API key.");
-        });
-
-        onEvent("aiAnalyzeBtn", "click", runGeminiStrategyAnalysis);
 
         // Upload Modal
         onEvent("openUploadBtn", "click", () => {
