@@ -75,6 +75,21 @@
       line-height: 1.2;
     }
 
+    .header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-toast {
+      font-size: 0.7rem;
+      color: var(--muted);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     /* Cheeseburger Dropdown Menu */
     .menu-wrapper {
       position: relative;
@@ -377,32 +392,8 @@
       color: var(--muted);
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (min-width: 1080px) { .kpi-grid { grid-template-columns: repeat(6, 1fr); } }
-
-    .kpi-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 8px 10px;
-    }
-
-    .kpi-label { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 1.0rem; font-weight: 700; margin-top: 2px; line-height: 1.2; }
-    .kpi-sub { font-size: 0.69rem; color: var(--muted); margin-top: 2px; line-height: 1.25; }
-
-    .pos { color: var(--pos); }
-    .neg { color: var(--neg); }
-    .gold { color: var(--gold); }
-
-    .chart-card, .table-card, .time-card {
+    /* Unified Section Cards (Profit Analysis, Timing Analysis, Closed Trades) */
+    .section-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -410,12 +401,27 @@
       margin-bottom: 8px;
     }
 
-    .chart-toolbar-floating {
+    .section-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .section-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .chart-controls-right {
@@ -424,30 +430,42 @@
       gap: 6px;
     }
 
-    .chart-wrap { position: relative; height: 290px; width: 100%; }
-
-    /* Trade Timing Analytics */
-    .time-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
-    .time-title-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1080px) { .kpi-grid { grid-template-columns: repeat(6, 1fr); } }
+
+    .kpi-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
     }
 
-    .time-header h2 {
-      margin: 0;
-      font-size: 0.92rem;
+    .kpi-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 0.98rem; font-weight: 700; margin-top: 2px; line-height: 1.2; }
+    .kpi-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+    .pos { color: var(--pos); }
+    .neg { color: var(--neg); }
+    .gold { color: var(--gold); }
+
+    .chart-wrap {
+      position: relative;
+      height: 280px;
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
     }
 
+    /* Timing Analysis */
     .time-tabs {
       display: inline-flex;
       flex-wrap: wrap;
@@ -519,21 +537,26 @@
       transform: scale(0.82);
     }
 
+    /* 4-Wide Compressed Summary Tiles (2-Wide on Mobile) */
     .golden-strip {
       display: grid;
-      grid-template-columns: repeat(1, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
       margin-bottom: 10px;
     }
 
-    @media (min-width: 640px) { .golden-strip { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1080px) { .golden-strip { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 720px) {
+      .golden-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
 
     .golden-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 7px 10px;
+      padding: 6px 8px;
+      min-width: 0;
     }
 
     .golden-card.highlight-gold {
@@ -541,23 +564,40 @@
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), var(--panel-2));
     }
 
+    .golden-card.highlight-pos {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .golden-card.highlight-neg {
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
     .golden-label {
-      font-size: 0.64rem;
+      font-size: 0.6rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .golden-value {
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       font-weight: 700;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .golden-sub {
-      font-size: 0.67rem;
+      font-size: 0.63rem;
       color: var(--muted);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .time-layout {
@@ -568,7 +608,7 @@
 
     @media (min-width: 980px) {
       .time-layout {
-        grid-template-columns: 1.1fr 1.1fr;
+        grid-template-columns: 1.05fr 1.15fr;
       }
     }
 
@@ -577,34 +617,41 @@
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 8px 10px;
-      height: 295px;
+      height: 305px;
       position: relative;
     }
 
+    /* Dynamic Responsive Tiles Grid (scales cleanly for 1 to 6 attributes) */
     .time-blocks-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+      gap: 5px;
       align-content: start;
-      max-height: 295px;
+      max-height: 305px;
       overflow-y: auto;
       padding-right: 2px;
     }
 
-    @media (min-width: 600px) {
-      .time-blocks-grid.hourly-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
+    .time-blocks-grid.cols-1 {
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    }
+
+    .time-blocks-grid.cols-2 {
+      grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
+    }
+
+    .time-blocks-grid.cols-3 {
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     }
 
     .time-block {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 9px;
+      border-radius: 6px;
+      padding: 5px 7px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
+      min-width: 0;
     }
 
     .time-block.is-golden {
@@ -617,35 +664,48 @@
     }
 
     .time-block.is-empty {
-      opacity: 0.45;
+      opacity: 0.42;
     }
 
     .block-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 4px;
     }
 
+    .block-title-wrap {
+      min-width: 0;
+    }
+
     .block-title {
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .block-subnote-inline {
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       color: var(--muted);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .block-tag {
-      font-size: 0.56rem;
+      font-size: 0.52rem;
       font-weight: 700;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 999px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tag-gold {
@@ -662,39 +722,59 @@
 
     .block-metrics-list {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3px 8px;
+      gap: 2px 6px;
       border-top: 1px solid rgba(143, 160, 188, 0.12);
-      padding-top: 4px;
+      padding-top: 3px;
+    }
+
+    .block-metrics-list.m-cols-1 {
+      grid-template-columns: 1fr;
+    }
+
+    .block-metrics-list.m-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .block-metrics-list.m-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .bm-item {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .bm-lbl {
-      font-size: 0.58rem;
+      font-size: 0.54rem;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .bm-val {
-      font-size: 0.74rem;
+      font-size: 0.69rem;
       font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .table-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+    /* Compact single-attribute styling */
+    .time-block.single-attr .bm-item {
+      flex-direction: row;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 4px;
     }
 
-    .table-toolbar h2 { margin: 0; font-size: 0.9rem; }
+    .time-block.single-attr .bm-val {
+      font-size: 0.74rem;
+    }
 
     .table-scroll {
       overflow-x: auto;
@@ -771,7 +851,6 @@
 
     .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .hint { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
-    .status-toast { font-size: 0.72rem; color: var(--muted); }
 
     .upload-summary-box {
       background: var(--panel-2);
@@ -805,29 +884,32 @@
       <div class="brand">
         <div class="brand-title-row">
           <h1 id="dashboardHeading">Trade Dashboard</h1>
-          <span class="version-pill" id="versionBadge">v0.14</span>
+          <span class="version-pill" id="versionBadge">v0.15</span>
         </div>
       </div>
 
-      <!-- Cheeseburger Dropdown Menu -->
-      <div class="menu-wrapper" id="headerMenuWrapper">
-        <button id="burgerMenuBtn" class="burger-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Actions Menu">
-          <span class="burger-icon" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
-          <span>Menu</span>
-        </button>
-        <div class="burger-dropdown" id="burgerDropdown" role="menu">
-          <button id="openUploadBtn" class="burger-item" type="button" role="menuitem">+ Upload &amp; Sync</button>
-          <button id="openAccountSetupBtn" class="burger-item" type="button" role="menuitem">Account Balances</button>
-          <div class="burger-divider"></div>
-          <button id="pullRepoBtn" class="burger-item" type="button" role="menuitem">Pull Hosted DB</button>
-          <button id="openRepoConfigBtn" class="burger-item" type="button" role="menuitem">GitHub Sync</button>
-          <div class="burger-divider"></div>
-          <button id="exportJsonBtn" class="burger-item" type="button" role="menuitem">Backup JSON</button>
-          <button id="exportCsvBtn" class="burger-item" type="button" role="menuitem">Export CSV</button>
+      <div class="header-right">
+        <span class="status-toast" id="statusMessage"></span>
+        <!-- Cheeseburger Dropdown Menu -->
+        <div class="menu-wrapper" id="headerMenuWrapper">
+          <button id="burgerMenuBtn" class="burger-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Actions Menu">
+            <span class="burger-icon" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            <span>Menu</span>
+          </button>
+          <div class="burger-dropdown" id="burgerDropdown" role="menu">
+            <button id="openUploadBtn" class="burger-item" type="button" role="menuitem">+ Upload &amp; Sync</button>
+            <button id="openAccountSetupBtn" class="burger-item" type="button" role="menuitem">Account Balances</button>
+            <div class="burger-divider"></div>
+            <button id="pullRepoBtn" class="burger-item" type="button" role="menuitem">Pull Hosted DB</button>
+            <button id="openRepoConfigBtn" class="burger-item" type="button" role="menuitem">GitHub Sync</button>
+            <div class="burger-divider"></div>
+            <button id="exportJsonBtn" class="burger-item" type="button" role="menuitem">Backup JSON</button>
+            <button id="exportCsvBtn" class="burger-item" type="button" role="menuitem">Export CSV</button>
+          </div>
         </div>
       </div>
     </header>
@@ -869,42 +951,12 @@
       </div>
     </section>
 
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Realized Net PnL</div>
-        <div class="kpi-value" id="kpiPnl">$0.00</div>
-        <div class="kpi-sub" id="kpiPnlSub">0 trades</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Win Rate</div>
-        <div class="kpi-value" id="kpiWinRate">0.0%</div>
-        <div class="kpi-sub" id="kpiWinSub">0W / 0L</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Profit Factor</div>
-        <div class="kpi-value" id="kpiProfitFactor">—</div>
-        <div class="kpi-sub" id="kpiProfitFactorSub">Gross Profit / Loss</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Best Trade</div>
-        <div class="kpi-value"><span class="pos" id="kpiBest">$0.00</span></div>
-        <div class="kpi-sub" id="kpiBestSub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Worst Trade</div>
-        <div class="kpi-value"><span class="neg" id="kpiWorst">$0.00</span></div>
-        <div class="kpi-sub" id="kpiWorstSub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Avg Time in Trade</div>
-        <div class="kpi-value" id="kpiDuration">—</div>
-        <div class="kpi-sub" id="kpiDurationSub">Median: —</div>
-      </div>
-    </section>
-
-    <section class="chart-card">
-      <div class="chart-toolbar-floating">
-        <span class="status-toast" id="statusMessage">Ready</span>
+    <!-- Profit Analysis Section (6 KPI Tiles + Chart Selectors + Profit Chart) -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Profit Analysis</h2>
+        </div>
         <div class="chart-controls-right">
           <select id="chartMetricSelect" class="chart-granularity-select" aria-label="Chart Metric">
             <option value="balance">Balance</option>
@@ -917,17 +969,51 @@
           </select>
         </div>
       </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Realized Net PnL</div>
+          <div class="kpi-value" id="kpiPnl">$0.00</div>
+          <div class="kpi-sub" id="kpiPnlSub">0 trades</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Win Rate</div>
+          <div class="kpi-value" id="kpiWinRate">0.0%</div>
+          <div class="kpi-sub" id="kpiWinSub">0W / 0L</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Profit Factor</div>
+          <div class="kpi-value" id="kpiProfitFactor">—</div>
+          <div class="kpi-sub" id="kpiProfitFactorSub">Gross Profit / Loss</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Best Trade</div>
+          <div class="kpi-value"><span class="pos" id="kpiBest">$0.00</span></div>
+          <div class="kpi-sub" id="kpiBestSub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Worst Trade</div>
+          <div class="kpi-value"><span class="neg" id="kpiWorst">$0.00</span></div>
+          <div class="kpi-sub" id="kpiWorstSub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Time in Trade</div>
+          <div class="kpi-value" id="kpiDuration">—</div>
+          <div class="kpi-sub" id="kpiDurationSub">Median: —</div>
+        </div>
+      </div>
+
       <div class="chart-wrap">
         <canvas id="balanceChart"></canvas>
       </div>
     </section>
 
-    <!-- Trade Timing Analytics -->
-    <section class="time-card">
-      <div class="time-header">
-        <div class="time-title-group">
-          <h2>Trade Timing</h2>
-          <div class="time-tabs" role="tablist" aria-label="Trade Timing View">
+    <!-- Timing Analysis Section -->
+    <section class="section-card">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Timing Analysis</h2>
+          <div class="time-tabs" role="tablist" aria-label="Timing Analysis View">
             <button type="button" class="time-tab active" data-time-view="hourly">Hourly</button>
             <button type="button" class="time-tab" data-time-view="daily">Daily</button>
             <button type="button" class="time-tab" data-time-view="schedule">Schedule</button>
@@ -946,7 +1032,7 @@
             <option value="entry">By Entry Time</option>
             <option value="exit">By Exit Time</option>
           </select>
-          <select id="timeRankSelect" aria-label="Golden Highlight Metric" title="Rank Golden & Worst by">
+          <select id="timeRankSelect" aria-label="Ranking Metric" title="Rank Top & Bottom Windows by">
             <option value="netPnl">Rank: Net PnL</option>
             <option value="avgPnl">Rank: Avg PnL</option>
             <option value="runRate">Rank: Run Rate ($/hr)</option>
@@ -957,26 +1043,27 @@
         </div>
       </div>
 
+      <!-- 4-Wide Compressed Dynamic Summary Tiles (2-Wide on Mobile) -->
       <div class="golden-strip" id="goldenSummaryStrip">
         <div class="golden-card highlight-gold">
-          <div class="golden-label">Golden Hour (Best Hour)</div>
-          <div class="golden-value gold" id="goldenHourVal">—</div>
-          <div class="golden-sub" id="goldenHourSub">—</div>
+          <div class="golden-label" id="sumTile1Label">Top Window</div>
+          <div class="golden-value gold" id="sumTile1Val">—</div>
+          <div class="golden-sub" id="sumTile1Sub">—</div>
+        </div>
+        <div class="golden-card highlight-neg">
+          <div class="golden-label" id="sumTile2Label">Weakest Window</div>
+          <div class="golden-value neg" id="sumTile2Val">—</div>
+          <div class="golden-sub" id="sumTile2Sub">—</div>
+        </div>
+        <div class="golden-card highlight-pos">
+          <div class="golden-label" id="sumTile3Label">Most Active</div>
+          <div class="golden-value" id="sumTile3Val">—</div>
+          <div class="golden-sub" id="sumTile3Sub">—</div>
         </div>
         <div class="golden-card">
-          <div class="golden-label">Avoid Hour (Worst Hour)</div>
-          <div class="golden-value neg" id="worstHourVal">—</div>
-          <div class="golden-sub" id="worstHourSub">—</div>
-        </div>
-        <div class="golden-card">
-          <div class="golden-label">Best Day (Daily)</div>
-          <div class="golden-value pos" id="bestDowVal">—</div>
-          <div class="golden-sub" id="bestDowSub">—</div>
-        </div>
-        <div class="golden-card">
-          <div class="golden-label">Best Schedule Block</div>
-          <div class="golden-value pos" id="bestSessionVal">—</div>
-          <div class="golden-sub" id="bestSessionSub">—</div>
+          <div class="golden-label" id="sumTile4Label">Best Efficiency</div>
+          <div class="golden-value pos" id="sumTile4Val">—</div>
+          <div class="golden-sub" id="sumTile4Sub">—</div>
         </div>
       </div>
 
@@ -984,12 +1071,13 @@
         <div class="time-chart-box">
           <canvas id="timeBreakdownChart"></canvas>
         </div>
-        <div class="time-blocks-grid hourly-grid" id="timeBlocksGrid"></div>
+        <div class="time-blocks-grid cols-2" id="timeBlocksGrid"></div>
       </div>
     </section>
 
-    <section class="table-card">
-      <div class="table-toolbar">
+    <!-- Closed Trades Section -->
+    <section class="section-card">
+      <div class="section-header">
         <h2>Closed Trades</h2>
         <input type="text" id="searchInput" placeholder="Filter symbol, long/short, or trade #..." style="max-width:250px;" />
       </div>
@@ -1139,7 +1227,7 @@
 
   <script>
     (function () {
-      const APP_VERSION = "0.14";
+      const APP_VERSION = "0.15";
       const STORAGE_KEY = "tv_trade_history_v2";
       const GH_CONFIG_KEY = "tv_github_sync_config_v1";
       const DEFAULT_ACCOUNT = "dmc3286";
@@ -2117,16 +2205,22 @@
       }
 
       // =========================================================
-      // Trade Timing Analytics (Hourly, Daily, Schedule)
-      // Multi-Attribute Simultaneous Comparison
+      // Timing Analysis (Hourly, Daily, Schedule)
+      // Dynamic Summary Tiles + Multi-Attribute Scalable Tiles
       // =========================================================
       const ATTR_META = {
         netPnl: { label: "Net PnL", axis: "yMoney", color: "rgba(34, 197, 94, 0.78)", border: "#22c55e" },
         avgPnl: { label: "Avg PnL", axis: "yMoney", color: "rgba(245, 158, 11, 0.78)", border: "#f59e0b" },
-        runRate: { label: "Run Rate ($/hr)", axis: "yMoney", color: "rgba(56, 189, 248, 0.78)", border: "#38bdf8" },
+        runRate: { label: "Run Rate", axis: "yMoney", color: "rgba(56, 189, 248, 0.78)", border: "#38bdf8" },
         tradeCount: { label: "# Trades", axis: "yCount", color: "rgba(168, 85, 247, 0.75)", border: "#a855f7" },
-        winRate: { label: "Win Rate (%)", axis: "yCount", color: "rgba(45, 212, 191, 0.75)", border: "#2dd4bf" },
-        profitFactor: { label: "Profit Factor", axis: "yCount", color: "rgba(251, 146, 60, 0.75)", border: "#fb923c" }
+        winRate: { label: "Win Rate", axis: "yCount", color: "rgba(45, 212, 191, 0.75)", border: "#2dd4bf" },
+        profitFactor: { label: "Prof. Factor", axis: "yCount", color: "rgba(251, 146, 60, 0.75)", border: "#fb923c" }
+      };
+
+      const VIEW_SCOPE_NOUN = {
+        hourly: "Hour",
+        daily: "Day",
+        schedule: "Window"
       };
 
       function formatHourLabel(h) {
@@ -2179,7 +2273,6 @@
           ? (b.grossProfit / b.grossLossAbs).toFixed(2)
           : (b.grossProfit > 0 ? "∞" : "—");
 
-        // Run rate: $/hr in active trade duration (falls back to $/trade if no paired durations)
         const totalHours = b.totalDurationMs / 3600000;
         const runRate = totalHours > 0 ? (b.netPnl / totalHours) : null;
 
@@ -2223,13 +2316,13 @@
 
         // 3. Schedule (Dayparts, Work Hours, Off-Hours, Weekends)
         const scheduleDefs = [
-          { key: "morning", label: "Morning", subnote: "6:00 AM – 11:59 AM", match: (h, dow) => h >= 6 && h < 12 },
-          { key: "afternoon", label: "Afternoon", subnote: "12:00 PM – 5:59 PM", match: (h, dow) => h >= 12 && h < 18 },
-          { key: "night", label: "Night", subnote: "6:00 PM – 11:59 PM", match: (h, dow) => h >= 18 && h <= 23 },
-          { key: "lateNight", label: "Late Night", subnote: "12:00 AM – 5:59 AM", match: (h, dow) => h >= 0 && h < 6 },
-          { key: "workHours", label: "Work Hours", subnote: "Mon–Fri • 9 AM – 5 PM", match: (h, dow) => dow >= 1 && dow <= 5 && h >= 9 && h < 17 },
-          { key: "offHoursWeekday", label: "Off-Hours (M–F)", subnote: "Mon–Fri • Before 9a / After 5p", match: (h, dow) => dow >= 1 && dow <= 5 && (h < 9 || h >= 17) },
-          { key: "weekend", label: "Weekends", subnote: "Saturday & Sunday", match: (h, dow) => dow === 0 || dow === 6 }
+          { key: "morning", label: "Morning", subnote: "6 AM – 12 PM", match: (h) => h >= 6 && h < 12 },
+          { key: "afternoon", label: "Afternoon", subnote: "12 PM – 6 PM", match: (h) => h >= 12 && h < 18 },
+          { key: "night", label: "Night", subnote: "6 PM – 12 AM", match: (h) => h >= 18 && h <= 23 },
+          { key: "lateNight", label: "Late Night", subnote: "12 AM – 6 AM", match: (h) => h >= 0 && h < 6 },
+          { key: "workHours", label: "Work Hours", subnote: "M–F • 9 AM–5 PM", match: (h, dow) => dow >= 1 && dow <= 5 && h >= 9 && h < 17 },
+          { key: "offHoursWeekday", label: "Off-Hours (M–F)", subnote: "M–F • <9a / >5p", match: (h, dow) => dow >= 1 && dow <= 5 && (h < 9 || h >= 17) },
+          { key: "weekend", label: "Weekends", subnote: "Sat & Sun", match: (h, dow) => dow === 0 || dow === 6 }
         ];
         const scheduleBuckets = scheduleDefs.map(s => createEmptyBucket(s.key, s.label, s.subnote));
 
@@ -2329,58 +2422,68 @@
         const attrsToShow = selectedAttributes.length ? selectedAttributes : ["netPnl"];
         const analytics = computeTimeAnalytics(trades, anchor);
 
-        // Golden Summary Strip
-        const { best: bestHour, worst: worstHour } = pickBestAndWorst(analytics.hourly, rankAttr);
-        const { best: bestDaily } = pickBestAndWorst(analytics.daily, rankAttr);
-        const { best: bestSchedule } = pickBestAndWorst(analytics.schedule, rankAttr);
-
-        if ($("goldenHourVal") && $("goldenHourSub")) {
-          if (bestHour) {
-            $("goldenHourVal").textContent = `${bestHour.label} (${formatBucketAttrValue(bestHour, rankAttr)})`;
-            $("goldenHourSub").textContent = `Avg ${formatSignedCurrency(bestHour.avgPnl)} • ${bestHour.trades} tr • ${bestHour.runRate !== null ? formatSignedCurrency(bestHour.runRate) + "/hr" : "—"}`;
-          } else {
-            $("goldenHourVal").textContent = "—";
-            $("goldenHourSub").textContent = "No trades in range";
-          }
-        }
-
-        if ($("worstHourVal") && $("worstHourSub")) {
-          if (worstHour) {
-            $("worstHourVal").textContent = `${worstHour.label} (${formatBucketAttrValue(worstHour, rankAttr)})`;
-            $("worstHourSub").textContent = `Avg ${formatSignedCurrency(worstHour.avgPnl)} • ${worstHour.trades} tr • ${worstHour.runRate !== null ? formatSignedCurrency(worstHour.runRate) + "/hr" : "—"}`;
-          } else {
-            $("worstHourVal").textContent = "—";
-            $("worstHourSub").textContent = "No trades in range";
-          }
-        }
-
-        if ($("bestDowVal") && $("bestDowSub")) {
-          if (bestDaily) {
-            $("bestDowVal").textContent = `${bestDaily.label} (${formatBucketAttrValue(bestDaily, rankAttr)})`;
-            $("bestDowSub").textContent = `Avg ${formatSignedCurrency(bestDaily.avgPnl)} • ${bestDaily.trades} tr • ${bestDaily.runRate !== null ? formatSignedCurrency(bestDaily.runRate) + "/hr" : "—"}`;
-          } else {
-            $("bestDowVal").textContent = "—";
-            $("bestDowSub").textContent = "No trades in range";
-          }
-        }
-
-        if ($("bestSessionVal") && $("bestSessionSub")) {
-          if (bestSchedule) {
-            $("bestSessionVal").textContent = `${bestSchedule.label} (${formatBucketAttrValue(bestSchedule, rankAttr)})`;
-            $("bestSessionSub").textContent = `Avg ${formatSignedCurrency(bestSchedule.avgPnl)} • ${bestSchedule.trades} tr • ${bestSchedule.runRate !== null ? formatSignedCurrency(bestSchedule.runRate) + "/hr" : "—"}`;
-          } else {
-            $("bestSessionVal").textContent = "—";
-            $("bestSessionSub").textContent = "No trades in range";
-          }
-        }
-
         const activeBuckets = analytics[activeTimeView] || analytics.hourly;
+        const scopeNoun = VIEW_SCOPE_NOUN[activeTimeView] || "Window";
         const { best: activeBest, worst: activeWorst } = pickBestAndWorst(activeBuckets, rankAttr);
+        const { best: mostActive } = pickBestAndWorst(activeBuckets, "tradeCount");
+        const { best: bestEfficiency } = pickBestAndWorst(activeBuckets, "runRate");
 
-        // Dynamic Multi-Attribute Block Grid
+        // Dynamic 4-Wide Summary Strip reacting to activeTimeView, rankAttr, account & date filters
+        if ($("sumTile1Label")) $("sumTile1Label").textContent = `Top ${scopeNoun}`;
+        if ($("sumTile1Val") && $("sumTile1Sub")) {
+          if (activeBest) {
+            $("sumTile1Val").textContent = `${activeBest.label} (${formatBucketAttrValue(activeBest, rankAttr)})`;
+            $("sumTile1Sub").textContent = `Avg ${formatSignedCurrency(activeBest.avgPnl)} • ${activeBest.trades} tr`;
+          } else {
+            $("sumTile1Val").textContent = "—";
+            $("sumTile1Sub").textContent = "No trades in filter";
+          }
+        }
+
+        if ($("sumTile2Label")) $("sumTile2Label").textContent = `Weakest ${scopeNoun}`;
+        if ($("sumTile2Val") && $("sumTile2Sub")) {
+          if (activeWorst) {
+            $("sumTile2Val").textContent = `${activeWorst.label} (${formatBucketAttrValue(activeWorst, rankAttr)})`;
+            $("sumTile2Sub").textContent = `Avg ${formatSignedCurrency(activeWorst.avgPnl)} • ${activeWorst.trades} tr`;
+          } else {
+            $("sumTile2Val").textContent = "—";
+            $("sumTile2Sub").textContent = "No trades in filter";
+          }
+        }
+
+        if ($("sumTile3Label")) $("sumTile3Label").textContent = `Most Active ${scopeNoun}`;
+        if ($("sumTile3Val") && $("sumTile3Sub")) {
+          if (mostActive) {
+            $("sumTile3Val").textContent = `${mostActive.label} (${mostActive.trades} tr)`;
+            $("sumTile3Sub").textContent = `Net ${formatSignedCurrency(mostActive.netPnl)} • ${mostActive.winRate.toFixed(0)}% WR`;
+          } else {
+            $("sumTile3Val").textContent = "—";
+            $("sumTile3Sub").textContent = "No trades in filter";
+          }
+        }
+
+        if ($("sumTile4Label")) $("sumTile4Label").textContent = `Peak Run Rate (${scopeNoun})`;
+        if ($("sumTile4Val") && $("sumTile4Sub")) {
+          if (bestEfficiency && bestEfficiency.runRate !== null) {
+            $("sumTile4Val").textContent = `${bestEfficiency.label} (${formatSignedCurrency(bestEfficiency.runRate)}/hr)`;
+            $("sumTile4Val").className = `golden-value ${bestEfficiency.runRate >= 0 ? "pos" : "neg"}`;
+            $("sumTile4Sub").textContent = `PF ${bestEfficiency.pfDisplay} • ${bestEfficiency.trades} tr`;
+          } else {
+            $("sumTile4Val").textContent = "—";
+            $("sumTile4Val").className = "golden-value";
+            $("sumTile4Sub").textContent = "No duration data";
+          }
+        }
+
+        // Dynamic Multi-Attribute Scalable Tiles
         const gridEl = $("timeBlocksGrid");
         if (gridEl) {
-          gridEl.className = `time-blocks-grid ${activeTimeView === "hourly" ? "hourly-grid" : ""}`;
+          const attrCount = attrsToShow.length;
+          const gridColClass = attrCount === 1 ? "cols-1" : (attrCount <= 4 ? "cols-2" : "cols-3");
+          const metricColClass = attrCount === 1 ? "m-cols-1" : (attrCount <= 4 ? "m-cols-2" : "m-cols-3");
+          const singleAttrClass = attrCount === 1 ? "single-attr" : "";
+
+          gridEl.className = `time-blocks-grid ${gridColClass}`;
           gridEl.innerHTML = activeBuckets.map(b => {
             const isGold = activeBest && b.key === activeBest.key && b.trades > 0;
             const isWorst = activeWorst && b.key === activeWorst.key && b.trades > 0 && activeWorst.key !== activeBest.key;
@@ -2399,16 +2502,16 @@
             }).join("");
 
             return `
-              <div class="time-block ${isGold ? "is-golden" : ""} ${isWorst ? "is-worst" : ""} ${isEmpty ? "is-empty" : ""}">
+              <div class="time-block ${singleAttrClass} ${isGold ? "is-golden" : ""} ${isWorst ? "is-worst" : ""} ${isEmpty ? "is-empty" : ""}">
                 <div class="block-top">
-                  <div>
+                  <div class="block-title-wrap">
                     <div class="block-title">${escapeHtml(b.label)}</div>
                     <div class="block-subnote-inline">${escapeHtml(b.subnote)}</div>
                   </div>
-                  ${isGold ? `<span class="block-tag tag-gold">Golden</span>` : ""}
-                  ${isWorst ? `<span class="block-tag tag-worst">Worst</span>` : ""}
+                  ${isGold ? `<span class="block-tag tag-gold">Top</span>` : ""}
+                  ${isWorst ? `<span class="block-tag tag-worst">Low</span>` : ""}
                 </div>
-                <div class="block-metrics-list">
+                <div class="block-metrics-list ${metricColClass}">
                   ${metricsHtml}
                 </div>
               </div>
@@ -2433,7 +2536,6 @@
               const meta = ATTR_META[attr] || { label: attr, axis: "yMoney", color: "rgba(96, 165, 250, 0.78)", border: "#60a5fa" };
               const dataVals = activeBuckets.map(b => getNumericAttrValue(b, attr));
 
-              // If only 1 monetary attribute is active, color bars green/red per bucket; otherwise use attribute color for clear multi-bar comparison
               const useSingleSignColor = attrsToShow.length === 1 && meta.axis === "yMoney";
               const bg = useSingleSignColor
                 ? dataVals.map((v, idx) => {
@@ -2679,7 +2781,7 @@
           });
         });
 
-        // Trade Timing view tabs (Hourly, Daily, Schedule)
+        // Timing Analysis view tabs (Hourly, Daily, Schedule)
         document.querySelectorAll(".time-tab[data-time-view]").forEach(btn => {
           btn.addEventListener("click", () => {
             const view = btn.getAttribute("data-time-view");
@@ -2698,7 +2800,6 @@
             cb.addEventListener("change", () => {
               const checked = Array.from(attrContainer.querySelectorAll('input[type="checkbox"]:checked')).map(el => el.value);
               if (!checked.length) {
-                // Keep at least one attribute active
                 cb.checked = true;
                 return;
               }
@@ -2950,7 +3051,7 @@
             sliderBounds.activeMaxTs = null;
             saveLocalState();
             renderAll();
-            setStatus(`Pulled hosted DB (${state.trades.length} trades).`);
+            setStatus(`Synced (${state.trades.length} trades)`);
           } catch (err) {
             setStatus("Pull failed: " + err.message);
           }
@@ -3070,11 +3171,8 @@
             state = mergeIntoState(remote, state.trades, DEFAULT_ACCOUNT).nextState;
             saveLocalState();
             renderAll();
-            setStatus(`Loaded hosted DB (${state.trades.length} trades).`);
           })
-          .catch(() => {
-            setStatus("Using local cache.");
-          });
+          .catch(() => {});
       }
     })();
   </script>
